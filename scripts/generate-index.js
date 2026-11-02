@@ -93,7 +93,7 @@ const SCHOOL_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 /** Lowercase snake_case pattern for professor folder names. */
 const PROFESSOR_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 /** Matches PX_IS_YYYY_E, RP_IS_YYYY_E, PX_V_YYYY_E, etc.; optional trailing _E marks extraordinario, and optional _V<num> marks variation. */
-const REGULAR_CODE_PATTERN = /^(P([0-9]+)|RP)_(IS|IIS|V)_([0-9]{4})_([ES])(?:_(E))?(?:_(V[0-9]+))?$/i;
+const REGULAR_CODE_PATTERN = /^(P([1-9][0-9]*)|RP)_(IS|IIS|V)_([0-9]{4})_([ES])(?:_(E))?(?:_(V[0-9]+))?$/i;
 /** Matches S_IS_YYYY_E or S_V_YYYY_E suficiencia exam filenames; optional _V<num> variation. */
 const SUFICIENCIA_CODE_PATTERN = /^S_(IS|IIS|V)_([0-9]{4})_([ES])(?:_(V[0-9]+))?$/i;
 /** Metadata filename expected in school and subject folders. */
@@ -151,14 +151,13 @@ function parseFileCode(fileName) {
   }
 
   const parcialToken = match[1].toUpperCase();
-  const parcialNumber = match[2] ? Number.parseInt(match[2], 10) : null;
   const semester = match[3].toUpperCase();
   const year = match[4];
   const kindCode = match[5].toUpperCase();
   const variantCode = match[6] ? match[6].toUpperCase() : null;
   const variation = match[7] ? match[7].toUpperCase() : null;
 
-  const parcial = parcialToken === "RP" ? "RP" : `P${parcialNumber}`;
+  const parcial = parcialToken;
   const variant = variantCode === "E" ? "extraordinario" : "regular";
 
   return {
@@ -545,7 +544,7 @@ function validateAndBuildItem(absoluteFilePath) {
   const parsedCode = parseFileCode(fileName);
   if (!parsedCode) {
     throw new Error(
-      `Invalid filename '${fileName}' in ${sourceRelativePath}. Use PX_XS_XXXX_E, RP_XS_XXXX_E, or S_XS_XXXX_E with underscores only. Optional final _E is only for extraordinario.`
+      `Invalid filename '${fileName}' in ${sourceRelativePath}. Use PX_XS_XXXX_E, RP_XS_XXXX_E, or S_XS_XXXX_E with underscores only. Partial numbers must be positive integers without leading zeros (P1, P2, ...). Optional final _E is only for extraordinario.`
     );
   }
 
