@@ -70,7 +70,7 @@ export function subjectIsDefunct(school, subject) {
 
 /** Returns the display name for a professor slug. */
 export function professorLabel(code) {
-  return normalizeText(code);
+  return code ? normalizeText(code) : STRINGS.unknownSummerProfessor;
 }
 
 /** Compares semester codes (IS before IIS). */

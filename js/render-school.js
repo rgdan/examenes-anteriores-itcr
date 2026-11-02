@@ -312,7 +312,7 @@ export function renderSchoolContent() {
           professorNode.open = true;
         }
 
-        const label = professor === "__verano_unknown__" ? "Verano (profesor desconocido)" : professorLabel(professor);
+        const label = professor === "__verano_unknown__" ? STRINGS.unknownSummerProfessor : professorLabel(professor);
         professorNode.querySelector(".professor-title").textContent = label;
         const professorBody = professorNode.querySelector(".professor-body");
         renderYearBlocks(years, professorBody, semesterTemplate, parcialTemplate, examTemplate);

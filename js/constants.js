@@ -95,6 +95,7 @@
 
 /** UI copy strings for static text and state messages. */
 export const STRINGS = {
+  unknownSummerProfessor: "Verano (profesor desconocido)",
   eyebrow: "Repositorio publico",
   title: "Exámenes Anteriores ITCR",
   homeTab: "Inicio",
