@@ -20,6 +20,10 @@ En la Wiki encontrará:
 
 ---
 
+## Números de parcial
+
+Los números de parcial en los nombres de archivo deben ser enteros positivos sin ceros iniciales: `P1`, `P2`, …, `P10`, etc. No hay un límite máximo definido. `P0`, `P01` y `P001` no son válidos; las reglas de `RP`, suficiencia y variaciones se mantienen.
+
 ## Repositorios del Proyecto
 
 * **Repositorio de Archivos PDF:** [examenes-anteriores-itcr-archivos](https://github.com/rgdan/examenes-anteriores-itcr-archivos)
