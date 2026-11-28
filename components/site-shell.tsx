@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getCatalog } from "../lib/catalog";
 import { schoolPath, privacyPath, type Locale } from "../lib/paths";
 import { strings } from "../lib/i18n";
-import { Settings } from "./chrome-controls";
+import { Settings, SchoolPicker } from "./chrome-controls";
 
 export function SiteShell({
   locale,
@@ -37,6 +37,11 @@ export function SiteShell({
       </header>
       <div className="navigation-bar">
         <div className="navigation-inner">
+          <SchoolPicker
+            locale={locale}
+            school={school}
+            schools={schools.map(({ slug, name }) => ({ slug, name }))}
+          />
           <nav className="school-navigation" aria-label={t.schools}>
             <Link
               prefetch={false}

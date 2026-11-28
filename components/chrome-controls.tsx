@@ -2,8 +2,47 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { strings } from "../lib/i18n";
-import { BASE_PATH, privacyPath, type Locale } from "../lib/paths";
+import { BASE_PATH, privacyPath, schoolPath, type Locale } from "../lib/paths";
+
+export function SchoolPicker({
+  locale,
+  schools,
+  school,
+}: {
+  locale: Locale;
+  schools: { slug: string; name: string }[];
+  school?: string;
+}) {
+  const router = useRouter();
+  const id = useId();
+  const current = school ? schoolPath(locale, school) : `/${locale}/`;
+  return (
+    <form
+      className="school-picker"
+      aria-label={strings(locale).schools}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const destination = new FormData(event.currentTarget).get("school");
+        if (typeof destination === "string") router.push(destination);
+      }}
+    >
+      <label htmlFor={id}>{strings(locale).schools}</label>
+      <div>
+        <select id={id} name="school" defaultValue={current} key={current}>
+          <option value={`/${locale}/`}>{strings(locale).home}</option>
+          {schools.map((item) => (
+            <option key={item.slug} value={schoolPath(locale, item.slug)}>
+              {item.name}
+            </option>
+          ))}
+        </select>
+        <button type="submit">{locale === "es" ? "Ver" : "Go"}</button>
+      </div>
+    </form>
+  );
+}
 
 const THEME_KEY = "examenes-anteriores-itcr:appearance";
 type Mode = "system" | "light" | "dark";

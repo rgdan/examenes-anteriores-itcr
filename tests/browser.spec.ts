@@ -69,12 +69,12 @@ test("appearance persists and language changes preserve the current course", asy
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(20, 20, 20)",
+    "rgb(11, 21, 35)",
   );
   await page.reload();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(20, 20, 20)",
+    "rgb(11, 21, 35)",
   );
   await page.locator(".settings-menu summary").click();
   await page.getByRole("link", { name: "English", exact: true }).click();
@@ -82,14 +82,14 @@ test("appearance persists and language changes preserve the current course", asy
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(20, 20, 20)",
+    "rgb(11, 21, 35)",
   );
   await page.locator(".settings-menu summary").click();
   await page.getByRole("radio", { name: "System", exact: true }).check();
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(20, 20, 20)",
+    "rgb(11, 21, 35)",
   );
   expect(
     await page.evaluate(() =>
@@ -118,7 +118,7 @@ test("blocked storage preserves browsing and temporary appearance choices", asyn
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(20, 20, 20)",
+    "rgb(11, 21, 35)",
   );
   await expect(
     page
@@ -143,8 +143,13 @@ test("visible school navigation, legacy links and narrow layouts", async ({
   );
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const link of await navigation.getByRole("link").all())
-      await expect(link).toBeVisible();
+    if (width <= 600) {
+      await expect(page.getByRole("combobox", { name: "Escuelas" })).toBeVisible();
+      await expect(navigation).toBeHidden();
+    } else {
+      for (const link of await navigation.getByRole("link").all())
+        await expect(link).toBeVisible();
+    }
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -187,13 +192,15 @@ test("phone navigation, settings and exam actions fit touch layouts and larger t
       const nav = page.getByRole("navigation", { name: "Escuelas", exact: true });
       const links = nav.getByRole("link");
       if (width <= 600) {
-        const tops = await links.evaluateAll((items) =>
-          items.map((item) => item.getBoundingClientRect().top),
-        );
-        expect(new Set(tops).size).toBe(1);
+        const picker = page.getByRole("combobox", { name: "Escuelas" });
+        const destination = `/es/${catalog.schools.at(-1)!.slug}/`;
+        await picker.selectOption(destination);
+        await expect(page).toHaveURL(`${base}/es/`);
+        await page.getByRole("button", { name: "Ver", exact: true }).tap();
+        await expect(picker).toHaveValue(destination);
+      } else {
+        await links.last().tap();
       }
-      await links.last().scrollIntoViewIfNeeded();
-      await links.last().tap();
       await expect(page).not.toHaveURL(`${base}/es/`);
       await page.locator(".settings-menu > summary").tap();
       const panel = await page.locator(".settings-panel").boundingBox();
@@ -233,13 +240,14 @@ test("preview serves the root and rejects paths outside its export", async ({
 });
 
 test("static HTML is useful without JavaScript", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:3000${base}/en/`);
   await expect(page.locator(".course-row")).toHaveCount(catalog.courses.length);
   await expect(
     page.getByRole("navigation", { name: "Schools", exact: true }),
   ).toBeVisible();
+  await expect(page.locator(".school-picker")).toBeHidden();
   await page.locator(".course-main").first().click();
   await expect(page.locator("a.doc-link").first()).toBeVisible();
   await context.close();
