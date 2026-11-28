@@ -1,0 +1,249 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
+import { buildCatalog, buildCourse } from "../lib/domain.mjs";
+
+const base = "/examenes-anteriores-itcr";
+const payload = JSON.parse(readFileSync("index.json", "utf8"));
+const catalog = buildCatalog(payload);
+const course = catalog.courses.find((item) =>
+  buildCourse(payload, item.school, item.slug)!.exams.some(
+    (exam) => exam.statement,
+  ),
+)!;
+const courseUrl = `${base}/es/${course.school}/${course.slug}/`;
+
+test("pre-rendered browsing, normalized search, real PDFs and metadata", async ({
+  page,
+  request,
+}) => {
+  const errors: string[] = [];
+  const requests: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (request) => requests.push(request.url()));
+  await page.goto(`${base}/es/`);
+  await expect(page.locator(".brand")).toContainText("Exámenes anteriores");
+  await expect(page.locator(".brand img")).toHaveCount(0);
+  await expect(page.locator(".course-row")).toHaveCount(catalog.courses.length);
+  await page
+    .getByRole("searchbox")
+    .fill(
+      course.code ||
+        course.name.normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
+    );
+  await page.locator(".course-main").filter({ hasText: course.name }).click();
+  await expect(page).toHaveURL(courseUrl);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(course.name);
+  await expect(page.locator(".exam-row")).toHaveCount(
+    buildCourse(payload, course.school, course.slug)!.exams.length,
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    new RegExp(`course-es-${course.school}-${course.slug}\\.png$`),
+  );
+  const pdf = page.locator("a.doc-link:visible").first();
+  expect(
+    (await request.get((await pdf.getAttribute("href"))!)).headers()[
+      "content-type"
+    ],
+  ).toBe("application/pdf");
+  await pdf.click();
+  await expect(page.locator(".pdf-dialog[open]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".pdf-dialog[open]")).toHaveCount(0);
+  await expect(pdf).toBeFocused();
+  await page.goBack();
+  await expect(page.getByRole("searchbox")).toBeVisible();
+  expect(requests.some((url) => url.endsWith("/index.json"))).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test("appearance persists and language changes preserve the current course", async ({
+  page,
+}) => {
+  await page.goto(courseUrl);
+  await expect(
+    page.getByRole("link", { name: "English", exact: true }),
+  ).toBeHidden();
+  await page.locator(".settings-menu summary").click();
+  await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(20, 20, 20)",
+  );
+  await page.reload();
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(20, 20, 20)",
+  );
+  await page.locator(".settings-menu summary").click();
+  await page.getByRole("link", { name: "English", exact: true }).click();
+  await expect(page).toHaveURL(`${base}/en/${course.school}/${course.slug}/`);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(20, 20, 20)",
+  );
+  await page.locator(".settings-menu summary").click();
+  await page.getByRole("radio", { name: "System", exact: true }).check();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(20, 20, 20)",
+  );
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("examenes-anteriores-itcr:appearance"),
+    ),
+  ).toBeNull();
+  await page.getByRole("radio", { name: "Light", exact: true }).check();
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(250, 250, 250)",
+  );
+});
+
+test("blocked storage preserves browsing and temporary appearance choices", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Storage blocked", "SecurityError");
+      },
+    });
+  });
+  await page.goto(`${base}/es/`);
+  await page.locator(".settings-menu summary").click();
+  await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(20, 20, 20)",
+  );
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "La apariencia no se pudo guardar" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.locator(".course-main").first().click();
+  await expect(page.locator("a.doc-link:visible").first()).toBeVisible();
+});
+
+test("visible school navigation, legacy links and narrow layouts", async ({
+  page,
+}) => {
+  await page.goto(`${base}/es/`);
+  const navigation = page.getByRole("navigation", {
+    name: "Escuelas",
+    exact: true,
+  });
+  await expect(navigation.getByRole("link")).toHaveCount(
+    catalog.schools.length + 1,
+  );
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const link of await navigation.getByRole("link").all())
+      await expect(link).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await navigation
+    .getByRole("link", { name: course.schoolName, exact: true })
+    .click();
+  await expect(
+    navigation.getByRole("link", { name: course.schoolName, exact: true }),
+  ).toHaveAttribute("aria-current", "location");
+  await page.goto(`${base}/#/${course.school}/${course.slug}`);
+  await expect(page).toHaveURL(courseUrl);
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await page.goto(`${base}/#/unknown_school/unknown_course`);
+  await expect(page).toHaveURL(`${base}/es/`);
+});
+
+test("preview serves the root and rejects paths outside its export", async ({
+  request,
+}) => {
+  expect((await request.get(`${base}/`)).status()).toBe(200);
+  expect((await request.get(`${base}/%2e%2e%2fpackage.json`)).status()).toBe(
+    403,
+  );
+  expect((await request.get(`${base}/%ZZ`)).status()).toBe(400);
+  expect((await request.post(`${base}/es/`)).status()).toBe(405);
+  expect((await request.get(`${base}/index.json`)).status()).toBe(404);
+  const missing = await request.get(`${base}/missing-course/`);
+  expect(missing.status()).toBe(404);
+  expect(await missing.text()).toContain("No encontrado.");
+  expect(
+    await (await request.head(`${base}/missing-course/`)).body(),
+  ).toHaveLength(0);
+});
+
+test("static HTML is useful without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(`http://127.0.0.1:3000${base}/en/`);
+  await expect(page.locator(".course-row")).toHaveCount(catalog.courses.length);
+  await expect(
+    page.getByRole("navigation", { name: "Schools", exact: true }),
+  ).toBeVisible();
+  await page.locator(".course-main").first().click();
+  await expect(page.locator("a.doc-link").first()).toBeVisible();
+  await context.close();
+});
+
+test("accessible themes, privacy, and representative screenshots", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(`${base}/es/`);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+    await page.screenshot({
+      path: `docs/v2-${colorScheme}.png`,
+      animations: "disabled",
+    });
+  }
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: "docs/v2-mobile.png", animations: "disabled" });
+  await page.goto(courseUrl);
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  await page.goto(`${base}/es/privacidad/`);
+  await expect(
+    page.getByRole("heading", { name: "Preferencia de apariencia" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "escríbeme por Telegram", exact: true }),
+  ).toBeVisible();
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+});
