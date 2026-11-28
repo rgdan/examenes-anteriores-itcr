@@ -1,21 +1,40 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { groupedIndex } from "../js/grouping.js";
-import { professorLabel } from "../js/utils.js";
+import { buildCourse } from "../lib/domain.mjs";
 
-test("non-coordinated summer exams without a professor can be sorted and labeled", () => {
+test("non-coordinated summer exams keep unknown and named professors separate", () => {
   const exam = {
-    school: "matematica", subject: "curso", professor: null,
-    year: "2025", semester: "V", parcial: "P1", kind: "enunciado",
-    variant: "regular", variation: null
+    school: "matematica",
+    subject: "curso",
+    professor: null,
+    year: "2025",
+    semester: "V",
+    parcial: "P1",
+    kind: "enunciado",
+    variant: "regular",
+    variation: null,
+    path: "exams/matematica/curso/verano/P1_V_2025_E.pdf",
   };
-  const metadata = new Map([["matematica/curso", { isCoordinated: false }]]);
-  const course = groupedIndex([exam, { ...exam, professor: "ana_perez" }], metadata)
-    .get("matematica").get("curso");
-  const professors = [...course.professors.keys()].sort((a, b) =>
-    professorLabel(a).localeCompare(professorLabel(b), "es")
+  const payload = {
+    schoolMetadata: {},
+    subjectMetadata: { "matematica/curso": { isCoordinated: false } },
+    items: [
+      exam,
+      {
+        ...exam,
+        professor: "ana_perez",
+        path: "exams/matematica/curso/verano/ana_perez/P1_V_2025_E.pdf",
+      },
+    ],
+  };
+  const { exams } = buildCourse(payload, "matematica", "curso");
+  assert.deepEqual(
+    exams.map(({ professor, professorSlug }) => [professor, professorSlug]),
+    [
+      ["Ana Perez", "ana_perez"],
+      [null, null],
+    ],
   );
-
-  assert.deepEqual(professors.map(professorLabel), ["Ana Perez", "Verano (profesor desconocido)"]);
-  assert.equal(course.professors.get(null).get("2025").get("V").get("NORMAL_P1").docs.enunciado, exam);
+  assert.equal(exams[1].statement, exam.path);
+  assert.notEqual(exams[0].id, exams[1].id);
 });

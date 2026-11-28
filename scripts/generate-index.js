@@ -430,12 +430,18 @@ function walkDirectory(currentDir, onFile) {
   if (!fs.existsSync(currentDir)) {
     return;
   }
+  if (fs.lstatSync(currentDir).isSymbolicLink()) {
+    throw new Error(`Symbolic links are not allowed in the exam archive: ${path.relative(REPO_ROOT, currentDir)}`);
+  }
 
   const entries = sorted(fs.readdirSync(currentDir, { withFileTypes: true }).map((entry) => entry.name));
 
   for (const name of entries) {
     const absolutePath = path.join(currentDir, name);
-    const stats = fs.statSync(absolutePath);
+    const stats = fs.lstatSync(absolutePath);
+    if (stats.isSymbolicLink()) {
+      throw new Error(`Symbolic links are not allowed in the exam archive: ${path.relative(REPO_ROOT, absolutePath)}`);
+    }
 
     if (stats.isDirectory()) {
       walkDirectory(absolutePath, onFile);
