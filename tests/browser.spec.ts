@@ -171,6 +171,49 @@ test("visible school navigation, legacy links and narrow layouts", async ({
   await expect(page).toHaveURL(`${base}/es/`);
 });
 
+test("phone navigation, settings and exam actions fit touch layouts and larger text", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 780 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  try {
+    for (const width of [320, 360, 390, 600, 768]) {
+      await page.setViewportSize({ width, height: 780 });
+      await page.goto(`${base}/es/`);
+      const nav = page.getByRole("navigation", { name: "Escuelas", exact: true });
+      const links = nav.getByRole("link");
+      if (width <= 600) {
+        const tops = await links.evaluateAll((items) =>
+          items.map((item) => item.getBoundingClientRect().top),
+        );
+        expect(new Set(tops).size).toBe(1);
+      }
+      await links.last().scrollIntoViewIfNeeded();
+      await links.last().tap();
+      await expect(page).not.toHaveURL(`${base}/es/`);
+      await page.locator(".settings-menu > summary").tap();
+      const panel = await page.locator(".settings-panel").boundingBox();
+      expect(panel!.x).toBeGreaterThanOrEqual(0);
+      expect(panel!.x + panel!.width).toBeLessThanOrEqual(width);
+      await page.goto(courseUrl);
+      await page.addStyleTag({ content: "html { font-size: 150%; }" });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      for (const link of await page.locator(".exam-actions a:visible").all()) {
+        const box = (await link.boundingBox())!;
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+      }
+    }
+  } finally {
+    await context.close();
+  }
+});
+
 test("preview serves the root and rejects paths outside its export", async ({
   request,
 }) => {

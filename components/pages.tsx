@@ -14,7 +14,6 @@ import { PdfLink } from "./pdf-link";
 import { PrivacyContent } from "./privacy-content";
 
 export function HomePage({ locale }: { locale: Locale }) {
-  const t = strings(locale);
   const catalog = getCatalog();
   return (
     <SiteShell
@@ -22,9 +21,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       locale={locale}
       alternatePath={`/${locale === "es" ? "en" : "es"}/`}
     >
-      <div className="page-heading">
-        <h1>{t.headline}</h1>
-      </div>
+      <h1 className="sr-only">Exámenes anteriores ITCR</h1>
       <CourseDirectory courses={catalog.courses} locale={locale} />
     </SiteShell>
   );
