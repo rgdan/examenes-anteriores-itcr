@@ -2,7 +2,6 @@ name: Build and Deploy Pages
 
 on:
   push:
-  pull_request:
   workflow_dispatch:
   repository_dispatch:
     types: [exams_archive_updated]
@@ -28,6 +27,8 @@ jobs:
         with:
           repository: rgdan/examenes-anteriores-itcr-archivos
           path: archive-source
+          token: ${{ secrets.ARCHIVE_READ_TOKEN }}
+          persist-credentials: false
 
       - name: Sync exams folder
         run: |
@@ -35,6 +36,7 @@ jobs:
           mkdir -p exams
           cp -a archive-source/. exams/
           rm -rf exams/.git
+          rm -rf archive-source
 
       - name: Verify synced exams content
         run: |
