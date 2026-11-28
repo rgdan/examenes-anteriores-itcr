@@ -37,7 +37,7 @@ The local app is available at `http://localhost:3000/examenes-anteriores-itcr/es
 
 ## Data and navigation contracts
 
-- Public routes use `/es/<school>/<subject>/` and `/en/<school>/<subject>/`; preserve the `/examenes-anteriores-itcr` GitHub Pages base path and links that work when opened directly. The header shows the project name as text, and school navigation wraps on narrow screens.
+- Public routes use `/es/<school>/<subject>/` and `/en/<school>/<subject>/`; preserve the `/examenes-anteriores-itcr` GitHub Pages base path and links that work when opened directly. The header shows the project name as text. School navigation scrolls horizontally on phones without overflowing the page.
 - Archive names use positive partial numbers without leading zeroes. Summer exams use `verano/`. Enunciado and solution files use `_E` and `_S` and share the same exam identity; preserve variants and variations when changing grouping.
 
 ## Skills and project guidance
