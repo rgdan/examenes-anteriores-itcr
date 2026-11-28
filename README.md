@@ -71,4 +71,8 @@ flowchart TD
 
 ## Licencia
 
-Este proyecto se encuentra bajo la licencia (MIT LICENSE) - mire el archivo [LICENSE](https://github.com/rgdan/examenes-anteriores-itcr/blob/main/LICENSE) para más información.
+Copyright (c) 2026 rgdan.
+
+El código de este proyecto es software libre: puede redistribuirlo y modificarlo bajo los términos de la Licencia Pública General Affero de GNU, versión 3 o cualquier versión posterior (`AGPL-3.0-or-later`). Se distribuye sin garantía alguna. Consulte el archivo [LICENSE](LICENSE) para conocer los términos completos y el [código fuente](https://github.com/rgdan/examenes-anteriores-itcr).
+
+Esta licencia se aplica al código del sitio web; no concede derechos sobre los exámenes PDF ni sustituye las licencias de materiales de terceros.
