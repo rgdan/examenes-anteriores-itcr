@@ -113,7 +113,7 @@ function preview(title, subtitle) {
           gap: 15,
         },
       },
-      h("div", { style: { width: 1048, height: 2, background: "#9d2438" } }),
+      h("div", { style: { width: 1048, height: 2, background: "#191919" } }),
       h(
         "div",
         {
@@ -136,7 +136,7 @@ function preview(title, subtitle) {
               style: {
                 display: "flex",
                 fontSize: 29,
-                color: "#9d2438",
+                color: "#626262",
                 lineHeight: 1.25,
                 maxHeight: 75,
                 overflow: "hidden",

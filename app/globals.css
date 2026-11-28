@@ -6,9 +6,9 @@
   --muted: #626262;
   --line: #d9d9d9;
   --hover: #f1f1f1;
-  --link: #9d2438;
-  --focus: #9d2438;
-  --notice: #f6ecee;
+  --link: #191919;
+  --focus: #191919;
+  --notice: #ededed;
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
@@ -21,9 +21,9 @@
   --muted: #b4b4b4;
   --line: #3b3b3b;
   --hover: #252525;
-  --link: #f09ba9;
-  --focus: #f4b4be;
-  --notice: #302125;
+  --link: #f3f3f3;
+  --focus: #f3f3f3;
+  --notice: #282828;
 }
 @media (prefers-color-scheme: dark) {
   :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
@@ -33,16 +33,13 @@
     --muted: #b4b4b4;
     --line: #3b3b3b;
     --hover: #252525;
-    --link: #f09ba9;
-    --focus: #f4b4be;
-    --notice: #302125;
+    --link: #f3f3f3;
+    --focus: #f3f3f3;
+    --notice: #282828;
   }
 }
 * {
   box-sizing: border-box;
-}
-html {
-  min-width: 320px;
 }
 body {
   margin: 0;
@@ -127,6 +124,7 @@ h2 {
   display: flex;
   align-items: center;
   min-height: 44px;
+  min-width: 0;
   color: var(--ink);
   font-size: 1.1rem;
   font-weight: 700;
@@ -158,7 +156,7 @@ h2 {
   align-items: center;
   min-height: 44px;
   padding: 0.5rem 0.85rem;
-  border-radius: 0.4rem;
+  border-bottom: 2px solid transparent;
   color: var(--muted);
   font-size: 0.85rem;
   font-weight: 600;
@@ -169,9 +167,8 @@ h2 {
   color: var(--ink);
 }
 .school-navigation a[aria-current] {
-  color: var(--link);
-  background: var(--notice);
-  box-shadow: inset 0 -2px var(--link);
+  color: var(--ink);
+  border-bottom-color: currentColor;
 }
 .settings-menu {
   position: relative;
@@ -204,7 +201,6 @@ h2 {
   border-radius: 0.65rem;
   color: var(--ink);
   background: var(--surface);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.12);
   font-size: 0.9rem;
 }
 .settings-panel fieldset {
@@ -348,6 +344,9 @@ h2 {
   color: var(--ink);
   text-decoration: none;
 }
+.course-main > div {
+  min-width: 0;
+}
 .course-code {
   color: var(--link);
   font-size: 0.8rem;
@@ -362,6 +361,10 @@ h2 {
   overflow-wrap: anywhere;
 }
 .course-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.4rem;
   margin: 0;
   color: var(--muted);
   font-size: 0.85rem;
@@ -377,7 +380,6 @@ h2 {
 }
 .retired-label {
   display: inline-block;
-  margin-inline-start: 0.5rem;
   padding: 0.05rem 0.35rem;
   border: 1px solid var(--line);
   border-radius: 0.2rem;
@@ -531,6 +533,7 @@ dialog::backdrop {
 .dialog-header h2 {
   margin: 0;
   font-size: 1.05rem;
+  overflow-wrap: anywhere;
 }
 .pdf-dialog {
   width: min(1100px, calc(100vw - 2rem));
@@ -625,29 +628,72 @@ dialog::backdrop {
     margin-bottom: 2rem;
   }
   .course-main {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(4.5rem, 15%) minmax(0, 1fr);
+  }
+  .course-heading h1,
+  .school-heading h1 {
+    font-size: clamp(2rem, 1.1rem + 4vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+}
+@media (max-width: 600px) {
+  .header-inner {
+    min-height: 68px;
     gap: 0.5rem;
-    padding-inline: 0.25rem;
+  }
+  .navigation-inner {
+    width: 100%;
+  }
+  .school-navigation {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: thin;
+  }
+  .school-navigation a {
+    flex: none;
+    padding: 0.65rem 0.25rem;
+    font-size: 0.8rem;
+  }
+  .school-navigation a:focus-visible {
+    outline-offset: -3px;
+  }
+  .main-content {
+    padding-block: 1.5rem 3rem;
+  }
+  .breadcrumbs {
+    margin-bottom: 1.5rem;
+  }
+  .search-box input {
+    min-height: 52px;
+    font-size: 1rem;
+    padding-inline: 2.75rem 0.75rem;
+    border-radius: 0.3rem;
+  }
+  .search-box svg {
+    left: 0.85rem;
+    width: 20px;
+  }
+  .course-main {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+    padding: 1.1rem 0;
   }
   .course-name {
     font-size: 1.25rem;
   }
-  .course-heading h1 {
-    font-size: clamp(2.5rem, 1rem + 6vw, 4.2rem);
-  }
-  .retired-label {
-    margin-inline-start: 0;
-  }
-  .course-meta .retired-label {
-    margin-inline-start: 0.35rem;
-  }
-}
-@media (max-width: 380px) {
   .exam-row {
     grid-template-columns: 1fr;
   }
-  .search-box input {
-    font-size: 1rem;
+  .exam-actions > a {
+    flex: 1 1 auto;
+  }
+  .site-footer {
+    gap: 1rem;
+    padding-block: 1.5rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
