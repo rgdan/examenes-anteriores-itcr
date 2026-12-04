@@ -69,12 +69,12 @@ test("appearance persists and language changes preserve the current course", asy
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(11, 21, 35)",
+    "rgb(20, 20, 20)",
   );
   await page.reload();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(11, 21, 35)",
+    "rgb(20, 20, 20)",
   );
   await page.locator(".settings-menu summary").click();
   await page.getByRole("link", { name: "English", exact: true }).click();
@@ -82,14 +82,14 @@ test("appearance persists and language changes preserve the current course", asy
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(11, 21, 35)",
+    "rgb(20, 20, 20)",
   );
   await page.locator(".settings-menu summary").click();
   await page.getByRole("radio", { name: "System", exact: true }).check();
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(11, 21, 35)",
+    "rgb(20, 20, 20)",
   );
   expect(
     await page.evaluate(() =>
@@ -118,7 +118,7 @@ test("blocked storage preserves browsing and temporary appearance choices", asyn
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(11, 21, 35)",
+    "rgb(20, 20, 20)",
   );
   await expect(
     page
