@@ -2,41 +2,40 @@
   color-scheme: light dark;
   --page: #fafafa;
   --surface: #ffffff;
-  --ink: #002855;
-  --muted: #516174;
-  --line: #d4dce6;
-  --hover: #edf2f8;
-  --link: #002855;
-  --focus: #002855;
-  --notice: #e8eff8;
-  --red: #ef3340;
+  --ink: #191919;
+  --muted: #626262;
+  --line: #d9d9d9;
+  --hover: #f1f1f1;
+  --link: #191919;
+  --focus: #191919;
+  --notice: #ededed;
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
 }
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
-  --page: #0b1523;
-  --surface: #122238;
-  --ink: #eef3fa;
-  --muted: #adbed2;
-  --line: #34465d;
-  --hover: #1c304a;
-  --link: #a8ccff;
-  --focus: #a8ccff;
-  --notice: #1c304a;
+  --page: #141414;
+  --surface: #1c1c1c;
+  --ink: #f3f3f3;
+  --muted: #b4b4b4;
+  --line: #3b3b3b;
+  --hover: #252525;
+  --link: #f3f3f3;
+  --focus: #f3f3f3;
+  --notice: #282828;
 }
 @media (prefers-color-scheme: dark) {
   :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
-    --page: #0b1523;
-    --surface: #122238;
-    --ink: #eef3fa;
-    --muted: #adbed2;
-    --line: #34465d;
-    --hover: #1c304a;
-    --link: #a8ccff;
-    --focus: #a8ccff;
-    --notice: #1c304a;
+    --page: #141414;
+    --surface: #1c1c1c;
+    --ink: #f3f3f3;
+    --muted: #b4b4b4;
+    --line: #3b3b3b;
+    --hover: #252525;
+    --link: #f3f3f3;
+    --focus: #f3f3f3;
+    --notice: #282828;
   }
 }
 * {
@@ -113,14 +112,8 @@ h2 {
   margin-inline: auto;
 }
 .site-header {
-  color: #ffffff;
-  background: #002855;
-  border-top: 3px solid var(--red);
+  border-bottom: 1px solid var(--line);
 }
-.site-header :focus-visible { outline-color: #ffffff; }
-.site-header .brand { color: #ffffff; }
-.site-header .brand small { color: #c1d2e5; }
-.site-header .settings-menu > summary:hover { background: #173d68; }
 .header-inner {
   display: flex;
   justify-content: space-between;
@@ -176,7 +169,7 @@ h2 {
 }
 .school-navigation a[aria-current] {
   color: var(--ink);
-  border-bottom-color: var(--red);
+  border-bottom-color: currentColor;
 }
 .school-picker { display: none; }
 .school-picker label {
@@ -203,14 +196,14 @@ h2 {
 .school-picker button {
   min-height: 48px;
   padding: 0.65rem 1.2rem;
-  border: 1px solid #002855;
+  border: 1px solid var(--ink);
   border-radius: 0.3rem;
-  color: #ffffff;
-  background: #002855;
+  color: var(--page);
+  background: var(--ink);
   font-size: 1rem;
   font-weight: 600;
 }
-.school-picker button:hover { background: #173d68; }
+.school-picker button:hover { opacity: 0.8; }
 .settings-menu {
   position: relative;
 }
