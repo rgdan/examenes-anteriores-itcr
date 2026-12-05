@@ -164,7 +164,15 @@ test("parcial filtering spans years, updates counts, and restores the full archi
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await expect(filter).toBeVisible();
-  await expect(disclosure).toBeHidden();
+  await expect(disclosure).toBeVisible();
+  const heading = (await page.locator(".course-title-row h1").boundingBox())!;
+  const funnel = (await disclosure.boundingBox())!;
+  expect(funnel.x).toBeGreaterThanOrEqual(heading.x + heading.width);
+  expect(Math.abs(funnel.y - heading.y)).toBeLessThan(2);
+  await disclosure.click();
+  await expect(filter).toBeHidden();
+  await disclosure.click();
+  await expect(filter).toBeVisible();
   const compactFilter = (await filter.boundingBox())!;
   expect(compactFilter.width).toBeLessThan(240);
   expect(compactFilter.height).toBeLessThan(44);

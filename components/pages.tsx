@@ -46,7 +46,12 @@ function CourseExams({ course }: { course: Course }) {
     .sort((a, b) => a.localeCompare(b, "es", { numeric: true }))
     .map((value) => ({ value, label: partialLabel(value) }));
   return (
-    <ExamFilter partials={partials}>
+    <ExamFilter title={course.name} partials={partials}>
+      {course.isDefunct && (
+        <p className="course-status">
+          <span className="retired-label">{labels.retired}</span>
+        </p>
+      )}
       {[...groups].map(([key, group]) => (
         <section className="professor-section" key={key}>
           <h2 className="professor-heading">{group.label}</h2>
@@ -149,18 +154,10 @@ export function RoutedPage({ segments = [] }: { segments?: string[] }) {
           {school.name}
         </Link>
       </nav>
-      <div className="course-heading">
-        <p className="page-kicker">
-          {course.code || labels.course}
-          {course.credits ? ` · ${course.credits} ${labels.credits}` : ""}
-        </p>
-        <h1>{course.name}</h1>
-        {course.isDefunct && (
-          <p className="course-status">
-            <span className="retired-label">{labels.retired}</span>
-          </p>
-        )}
-      </div>
+      <p className="page-kicker">
+        {course.code || labels.course}
+        {course.credits ? ` · ${course.credits} ${labels.credits}` : ""}
+      </p>
       <CourseExams course={course} />
     </SiteShell>
   );
