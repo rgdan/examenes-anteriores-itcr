@@ -39,6 +39,25 @@ test("positive partial numbers preserve semesters, kinds, variants and summer pa
   });
 });
 
+test("regular exams precede extraordinary exams, including replacement exams", () => {
+  generateIndex([
+    "P1_IS_2025_E.pdf",
+    "P1_IS_2025_E_E.pdf",
+    "RP_IS_2025_S.pdf",
+    "RP_IS_2025_E_E.pdf",
+  ], (result, root) => {
+    assert.equal(result.status, 0, result.stderr);
+    const { items } = JSON.parse(readFileSync(path.join(root, "index.json"), "utf8"));
+    for (const parcial of ["P1", "RP"]) {
+      assert.deepEqual(
+        items.filter((item) => item.parcial === parcial).map((item) => item.variant),
+        ["regular", "extraordinario"],
+        parcial,
+      );
+    }
+  });
+});
+
 for (const file of [
   "P0_IS_2025_E.pdf", "P00_IS_2025_S.pdf", "P01_IS_2025_E.pdf",
   "P001_IIS_2025_E_E_V2.pdf", "P010_IS_2025_E.pdf", "p01_is_2025_e.pdf",

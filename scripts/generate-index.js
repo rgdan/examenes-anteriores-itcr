@@ -174,7 +174,7 @@ function parseFileCode(fileName) {
 
 /** Compares exam items by variant (regular, extraordinario, suficiencia). */
 function variantSort(a, b) {
-  return (VARIANT_ORDER[a.variant] || 99) - (VARIANT_ORDER[b.variant] || 99) || (a.variant || "").localeCompare(b.variant || "");
+  return (VARIANT_ORDER[a.variant] ?? 99) - (VARIANT_ORDER[b.variant] ?? 99) || (a.variant || "").localeCompare(b.variant || "");
 }
 
 /** Compares exam items by semester code (IS before IIS). */
@@ -184,6 +184,9 @@ function semesterSort(a, b) {
 
 /** Compares exam items by parcial code numerically; RP sorts last. */
 function parcialSort(a, b) {
+  if (a.parcial === b.parcial) {
+    return 0;
+  }
   if (a.parcial === "RP") {
     return 1;
   }
