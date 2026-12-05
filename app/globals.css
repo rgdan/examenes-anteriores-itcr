@@ -1,41 +1,48 @@
 :root {
   color-scheme: light dark;
-  --page: #fafafa;
-  --surface: #ffffff;
-  --ink: #191919;
-  --muted: #626262;
-  --line: #d9d9d9;
-  --hover: #f1f1f1;
-  --link: #191919;
-  --focus: #191919;
-  --notice: #ededed;
+  --page: #f6f4ef;
+  --surface: #fffdfa;
+  --ink: #4a413c;
+  --muted: #73675e;
+  --line: #ded5cc;
+  --hover: #efe8df;
+  --link: #855337;
+  --focus: #855337;
+  --notice: #eee0d2;
+  --accent: #bb6c43;
+  --action: #4a413c;
+  --action-text: #fffdfa;
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
 }
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
-  --page: #141414;
-  --surface: #1c1c1c;
-  --ink: #f3f3f3;
-  --muted: #b4b4b4;
-  --line: #3b3b3b;
-  --hover: #252525;
-  --link: #f3f3f3;
-  --focus: #f3f3f3;
-  --notice: #282828;
+  --page: #24211f;
+  --surface: #2d2926;
+  --ink: #ebefee;
+  --muted: #c6b9ae;
+  --line: #504840;
+  --hover: #39322d;
+  --link: #d2a280;
+  --focus: #d2a280;
+  --notice: #3e3027;
+  --action: #ccb499;
+  --action-text: #24211f;
 }
 @media (prefers-color-scheme: dark) {
   :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
-    --page: #141414;
-    --surface: #1c1c1c;
-    --ink: #f3f3f3;
-    --muted: #b4b4b4;
-    --line: #3b3b3b;
-    --hover: #252525;
-    --link: #f3f3f3;
-    --focus: #f3f3f3;
-    --notice: #282828;
+    --page: #24211f;
+    --surface: #2d2926;
+    --ink: #ebefee;
+    --muted: #c6b9ae;
+    --line: #504840;
+    --hover: #39322d;
+    --link: #d2a280;
+    --focus: #d2a280;
+    --notice: #3e3027;
+    --action: #ccb499;
+    --action-text: #24211f;
   }
 }
 * {
@@ -57,8 +64,7 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 button,
-input,
-select {
+input {
   font: inherit;
 }
 button,
@@ -169,41 +175,66 @@ h2 {
 }
 .school-navigation a[aria-current] {
   color: var(--ink);
-  border-bottom-color: currentColor;
+  border-bottom-color: var(--accent);
 }
 .school-picker { display: none; }
-.school-picker label {
-  display: block;
-  margin-bottom: 0.4rem;
-  color: var(--muted);
-  font-size: 0.8rem;
+.school-picker > button {
+  anchor-name: --school-switcher;
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.65rem 0;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  text-align: start;
+  font-size: 0.85rem;
 }
-.school-picker > div {
-  display: flex;
-  gap: 0.5rem;
-}
-.school-picker select {
-  flex: 1;
-  min-width: 0;
-  min-height: 48px;
-  padding: 0.65rem;
+.school-picker > button > span:first-child { color: var(--muted); }
+.school-picker > button > strong { margin-inline-start: auto; }
+.school-picker [popover] {
+  display: grid;
+  padding: 0.4rem;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 0.3rem;
-  font-size: 1rem;
 }
-.school-picker button {
+.school-picker [popover] a {
+  display: flex;
+  align-items: center;
   min-height: 48px;
-  padding: 0.65rem 1.2rem;
-  border: 1px solid var(--ink);
-  border-radius: 0.3rem;
-  color: var(--page);
-  background: var(--ink);
-  font-size: 1rem;
-  font-weight: 600;
+  padding: 0.6rem 0.85rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-inline-start: 2px solid transparent;
 }
-.school-picker button:hover { opacity: 0.8; }
+.school-picker [popover] a[aria-current] {
+  border-inline-start-color: var(--accent);
+  background: var(--hover);
+  font-weight: 650;
+}
+.school-picker [popover] a:hover { background: var(--hover); }
+@supports selector(:popover-open) {
+  .school-picker > button { display: flex; }
+  .school-picker [popover] {
+    display: none;
+    position: fixed;
+    inset: auto;
+    inset-block-start: 7.75rem;
+    inset-block-start: anchor(--school-switcher bottom);
+    inset-inline-start: 1rem;
+    inset-inline-start: anchor(--school-switcher left);
+    width: calc(100vw - 2rem);
+    width: anchor-size(--school-switcher width);
+    max-height: calc(100dvh - 9rem);
+    overflow: auto;
+    margin: 0.4rem 0 0;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+  }
+  .school-picker :popover-open { display: grid; }
+}
 .settings-menu {
   position: relative;
 }
@@ -294,10 +325,8 @@ h2 {
   font-weight: 700;
   letter-spacing: 0.06em;
 }
-.heading-description {
-  max-width: 60ch;
-  color: var(--muted);
-}
+.course-status { margin: 1rem 0 0; }
+.course-status .retired-label { padding: 0.3rem 0.65rem; }
 .course-heading h1,
 .school-heading h1 {
   max-width: 20ch;
@@ -338,7 +367,7 @@ h2 {
   width: 100%;
   min-height: 68px;
   padding: 0.8rem 1.2rem 0.8rem 3.4rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 0.65rem;
   color: var(--ink);
   background: var(--surface);
@@ -470,8 +499,8 @@ h2 {
 .exam-section[open] > summary::after {
   transform: rotate(225deg);
 }
-.exam-section > summary:hover {
-  background: var(--hover);
+@media (hover: hover) {
+  .exam-section > summary:hover { background: var(--hover); }
 }
 .period-heading {
   margin: 1.5rem 0 0.6rem;
@@ -516,9 +545,9 @@ h2 {
   text-decoration: none;
 }
 .doc-link.primary {
-  color: var(--page);
-  background: var(--ink);
-  border-color: var(--ink);
+  color: var(--action-text);
+  background: var(--action);
+  border-color: var(--action);
 }
 .doc-link:hover,
 .utility-button:hover {
@@ -676,17 +705,8 @@ dialog::backdrop {
     min-height: 68px;
     gap: 0.5rem;
   }
-  .school-navigation {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-    padding-block: 0.75rem;
-  }
-  .school-navigation a {
-    flex: none;
-    padding: 0.65rem 0.25rem;
-    font-size: 0.8rem;
-  }
+  .school-navigation { display: none; }
+  .school-picker { display: block; }
   .main-content {
     padding-block: 1.5rem 3rem;
   }
@@ -722,10 +742,6 @@ dialog::backdrop {
     padding-block: 1.5rem;
   }
 }
-@media (max-width: 600px) and (scripting: enabled) {
-  .school-navigation { display: none; }
-  .school-picker { display: block; padding-block: 0.85rem 1rem; }
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -744,7 +760,8 @@ dialog::backdrop {
   :focus-visible {
     outline-color: Highlight;
   }
-  .school-navigation a[aria-current] {
+  .school-navigation a[aria-current],
+  .school-picker [popover] a[aria-current] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }

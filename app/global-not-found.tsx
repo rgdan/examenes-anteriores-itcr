@@ -11,7 +11,7 @@ export default function NotFound() {
       <SiteShell locale="es" alternatePath="/en/">
         <p className="page-kicker">404</p>
         <h1>No encontrado.</h1>
-        <p className="heading-description">
+        <p>
           Esta página no está en el archivo.
         </p>
         <Link prefetch={false} href="/es/" className="doc-link primary">

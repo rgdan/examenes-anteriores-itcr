@@ -34,6 +34,8 @@ test("pre-rendered browsing, normalized search, real PDFs and metadata", async (
   await page.locator(".course-main").filter({ hasText: course.name }).click();
   await expect(page).toHaveURL(courseUrl);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(course.name);
+  await expect(page.locator(".exam-section[open]")).toHaveCount(0);
+  await expect(page.locator(".course-heading")).not.toContainText("documentos PDF");
   await expect(page.locator(".exam-row")).toHaveCount(
     buildCourse(payload, course.school, course.slug)!.exams.length,
   );
@@ -41,6 +43,7 @@ test("pre-rendered browsing, normalized search, real PDFs and metadata", async (
     "content",
     new RegExp(`course-es-${course.school}-${course.slug}\\.png$`),
   );
+  await page.locator(".exam-section > summary").first().click();
   const pdf = page.locator("a.doc-link:visible").first();
   expect(
     (await request.get((await pdf.getAttribute("href"))!)).headers()[
@@ -69,12 +72,12 @@ test("appearance persists and language changes preserve the current course", asy
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(20, 20, 20)",
+    "rgb(36, 33, 31)",
   );
   await page.reload();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(20, 20, 20)",
+    "rgb(36, 33, 31)",
   );
   await page.locator(".settings-menu summary").click();
   await page.getByRole("link", { name: "English", exact: true }).click();
@@ -82,14 +85,14 @@ test("appearance persists and language changes preserve the current course", asy
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(20, 20, 20)",
+    "rgb(36, 33, 31)",
   );
   await page.locator(".settings-menu summary").click();
   await page.getByRole("radio", { name: "System", exact: true }).check();
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(20, 20, 20)",
+    "rgb(36, 33, 31)",
   );
   expect(
     await page.evaluate(() =>
@@ -99,7 +102,7 @@ test("appearance persists and language changes preserve the current course", asy
   await page.getByRole("radio", { name: "Light", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(250, 250, 250)",
+    "rgb(246, 244, 239)",
   );
 });
 
@@ -118,7 +121,7 @@ test("blocked storage preserves browsing and temporary appearance choices", asyn
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(20, 20, 20)",
+    "rgb(36, 33, 31)",
   );
   await expect(
     page
@@ -127,6 +130,7 @@ test("blocked storage preserves browsing and temporary appearance choices", asyn
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await page.locator(".course-main").first().click();
+  await page.locator(".exam-section > summary").first().click();
   await expect(page.locator("a.doc-link:visible").first()).toBeVisible();
 });
 
@@ -134,17 +138,14 @@ test("visible school navigation, legacy links and narrow layouts", async ({
   page,
 }) => {
   await page.goto(`${base}/es/`);
-  const navigation = page.getByRole("navigation", {
-    name: "Escuelas",
-    exact: true,
-  });
+  const navigation = page.locator(".school-navigation");
   await expect(navigation.getByRole("link")).toHaveCount(
     catalog.schools.length + 1,
   );
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     if (width <= 600) {
-      await expect(page.getByRole("combobox", { name: "Escuelas" })).toBeVisible();
+      await expect(page.locator(".school-picker > button")).toBeVisible();
       await expect(navigation).toBeHidden();
     } else {
       for (const link of await navigation.getByRole("link").all())
@@ -192,12 +193,20 @@ test("phone navigation, settings and exam actions fit touch layouts and larger t
       const nav = page.getByRole("navigation", { name: "Escuelas", exact: true });
       const links = nav.getByRole("link");
       if (width <= 600) {
-        const picker = page.getByRole("combobox", { name: "Escuelas" });
-        const destination = `/es/${catalog.schools.at(-1)!.slug}/`;
-        await picker.selectOption(destination);
-        await expect(page).toHaveURL(`${base}/es/`);
-        await page.getByRole("button", { name: "Ver", exact: true }).tap();
-        await expect(picker).toHaveValue(destination);
+        await page.locator(".school-picker > button").tap();
+        const menu = (await page.locator(".school-picker [popover]").boundingBox())!;
+        expect(menu.x).toBeGreaterThanOrEqual(0);
+        expect(menu.x + menu.width).toBeLessThanOrEqual(width + 1);
+        expect(menu.y + menu.height).toBeLessThanOrEqual(780);
+        if (width === 390) {
+          expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+          await page.screenshot({ path: "docs/v2-menu-mobile.png", animations: "disabled" });
+        }
+        await page.locator(".school-picker [popover] a").last().tap();
+        await expect(page.locator(".school-picker > button")).toContainText(catalog.schools.at(-1)!.name);
+        await page.locator(".school-picker > button").tap();
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".school-picker > button")).toBeFocused();
       } else {
         await links.last().tap();
       }
@@ -207,8 +216,15 @@ test("phone navigation, settings and exam actions fit touch layouts and larger t
       expect(panel!.x).toBeGreaterThanOrEqual(0);
       expect(panel!.x + panel!.width).toBeLessThanOrEqual(width);
       await page.goto(courseUrl);
+      await expect(page.locator(".exam-section[open]")).toHaveCount(0);
+      await page.locator(".exam-section").filter({ has: page.locator(".doc-link.primary") }).first().locator("summary").tap();
+      await expect(page.locator(".exam-actions a:visible").first()).toBeVisible();
       await page.addStyleTag({ content: "html { font-size: 150%; }" });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      if (course.isDefunct) {
+        const status = (await page.locator(".course-status .retired-label").boundingBox())!;
+        expect(status.x + status.width).toBeLessThanOrEqual(width);
+      }
       for (const link of await page.locator(".exam-actions a:visible").all()) {
         const box = (await link.boundingBox())!;
         expect(box.height).toBeGreaterThanOrEqual(44);
@@ -244,11 +260,11 @@ test("static HTML is useful without JavaScript", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:3000${base}/en/`);
   await expect(page.locator(".course-row")).toHaveCount(catalog.courses.length);
-  await expect(
-    page.getByRole("navigation", { name: "Schools", exact: true }),
-  ).toBeVisible();
-  await expect(page.locator(".school-picker")).toBeHidden();
+  await page.locator(".school-picker > button").click();
+  await expect(page.getByRole("navigation", { name: "Schools", exact: true })).toBeVisible();
+  await page.locator(".school-picker [popover] a").last().click();
   await page.locator(".course-main").first().click();
+  await page.locator(".exam-section > summary").first().click();
   await expect(page.locator("a.doc-link").first()).toBeVisible();
   await context.close();
 });
@@ -276,6 +292,8 @@ test("accessible themes, privacy, and representative screenshots", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: "docs/v2-mobile.png", animations: "disabled" });
   await page.goto(courseUrl);
+  await page.locator(".exam-section").filter({ has: page.locator(".doc-link.primary") }).first().locator("summary").click();
+  await page.screenshot({ path: "docs/v2-course-mobile.png", animations: "disabled" });
   expect(
     (
       await new AxeBuilder({ page })
@@ -283,6 +301,11 @@ test("accessible themes, privacy, and representative screenshots", async ({
         .analyze()
     ).violations,
   ).toEqual([]);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  await page.screenshot({ path: "docs/v2-course-dark.png", animations: "disabled" });
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto(`${base}/es/privacidad/`);
   await expect(
     page.getByRole("heading", { name: "Preferencia de apariencia" }),

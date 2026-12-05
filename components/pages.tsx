@@ -51,8 +51,8 @@ function CourseExams({ course, locale }: { course: Course; locale: Locale }) {
       {[...groups].map(([key, group]) => (
         <section className="professor-section" key={key}>
           <h2 className="professor-heading">{group.label}</h2>
-          {[...group.years].map(([year, exams], index) => (
-            <details className="exam-section" key={year} open={index === 0}>
+          {[...group.years].map(([year, exams]) => (
+            <details className="exam-section" key={year}>
               <summary>
                 <h3>{year}</h3>
                 <span>
@@ -186,13 +186,9 @@ export function RoutedPage({
             {course.credits ? ` · ${course.credits} ${t.credits}` : ""}
           </p>
           <h1>{course.name}</h1>
-          <p className="heading-description">
-            {course.examCount} {course.examCount === 1 ? t.exam : t.exams} ·{" "}
-            {course.pdfCount} {t.pdfs}
-            {course.isDefunct && (
-              <span className="retired-label">{t.retired}</span>
-            )}
-          </p>
+          {course.isDefunct && (
+            <p className="course-status"><span className="retired-label">{t.retired}</span></p>
+          )}
         </div>
       </div>
       <CourseExams course={course} locale={locale} />

@@ -33,7 +33,7 @@ export function Document({
           suppressHydrationWarning
         />
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
-        <meta name="theme-color" content="#191919" />
+        <meta name="theme-color" content="#4a413c" />
       </head>
       <body>
         <a className="skip-link" href="#main">
