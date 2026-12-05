@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
 import { labels } from "../lib/labels";
+import { href } from "../lib/paths";
 import "../app/globals.css";
 
 const archiveSans = localFont({
@@ -20,6 +21,7 @@ export function Document({ children }: { children: ReactNode }) {
       className={archiveSans.variable}
     >
       <head>
+        <link rel="icon" type="image/svg+xml" href={href("/favicon-exam.svg")} />
         <meta
           name="color-scheme"
           content="light dark"
