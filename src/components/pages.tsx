@@ -161,8 +161,13 @@ export function RoutedPage({ segments }: { segments: string[] }) {
           <p className="course-status">
             <span className="retired-label">{labels.retired}</span>
             {course.successor && (
-              <Link prefetch={false} href={coursePath(course.successor.school, course.successor.slug)}>
-                {labels.currentCourse}: {course.successor.name} · {course.successor.code}
+              <Link className="successor-link" prefetch={false} href={coursePath(course.successor.school, course.successor.slug)}>
+                <span>
+                  <span className="successor-label">{labels.currentCourse}</span>
+                  <strong>{course.successor.name}</strong>{" "}
+                  <span className="successor-code">{course.successor.code}</span>
+                </span>
+                <span className="successor-arrow" aria-hidden="true">→</span>
               </Link>
             )}
           </p>
