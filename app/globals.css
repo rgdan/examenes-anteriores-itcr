@@ -343,8 +343,12 @@ h2 {
   font-weight: 700;
   letter-spacing: 0.06em;
 }
-.course-status { margin: 1rem 0 0; }
-.course-status .retired-label { padding: 0.3rem 0.65rem; }
+.course-status {
+  margin: 1rem 0 0;
+}
+.course-status .retired-label {
+  padding: 0.3rem 0.65rem;
+}
 .course-heading h1,
 .school-heading h1 {
   max-width: 30ch;
@@ -539,7 +543,7 @@ h2 {
   padding-block: 1.1rem;
   border-top: 1px solid var(--line);
 }
-.exam-info h5 {
+.exam-label {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 600;
@@ -694,9 +698,6 @@ dialog::backdrop {
   .site-footer {
     width: calc(100% - 2rem);
   }
-  .header-inner {
-    min-height: 72px;
-  }
   .brand {
     font-size: 0.95rem;
   }
@@ -706,10 +707,6 @@ dialog::backdrop {
   }
   .main-content {
     padding-block: 2rem 3.5rem;
-  }
-  .page-heading,
-  .course-heading {
-    margin-bottom: 1.5rem;
   }
   .course-main {
     grid-template-columns: minmax(4.5rem, 15%) minmax(0, 1fr);

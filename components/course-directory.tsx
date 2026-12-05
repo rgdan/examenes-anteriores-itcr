@@ -27,9 +27,8 @@ export function CourseDirectory({
       })),
     [courses],
   );
-  const visible = indexed.filter(({ text }) =>
-    text.includes(foldText(query.trim())),
-  );
+  const search = foldText(query.trim());
+  const visible = indexed.filter(({ text }) => text.includes(search));
   return (
     <section aria-label={t.subjects}>
       <search className="search-box">
