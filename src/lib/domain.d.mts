@@ -24,6 +24,7 @@ export interface Payload {
       creditAmount: number;
       isCoordinated: boolean;
       isDefunct: boolean;
+      successorCourseCode?: string;
     }
   >;
 }
@@ -51,6 +52,7 @@ export interface CourseSummary {
   examCount: number;
 }
 export interface Course extends CourseSummary {
+  successor: Pick<CourseSummary, "school" | "slug" | "name" | "code"> | null;
   exams: ExamGroup[];
 }
 export interface School {

@@ -25,6 +25,7 @@ export const labels = {
   solution: "Solución",
   credits: "créditos",
   retired: "Materia descontinuada",
+  currentCourse: "Materia vigente",
   independent: "Proyecto independiente, sin asociación con el TEC.",
   contact: "Escríbeme por Telegram",
   light: "Claro",

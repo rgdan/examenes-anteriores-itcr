@@ -418,3 +418,24 @@ test("accessible themes, privacy, and representative screenshots", async ({
     ).violations,
   ).toEqual([]);
 });
+
+
+test("discontinued courses keep their exams and link to the current materia", async ({ page }) => {
+  const previous = catalog.courses.filter(item => payload.subjectMetadata[item.id]?.successorCourseCode);
+  for (const item of previous) {
+    const course = buildCourse(payload, item.school, item.slug)!;
+    const successor = course.successor!;
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${base}/${item.school}/${item.slug}/`);
+      await expect(page.locator(".course-status")).toContainText("Materia descontinuada");
+      await expect(page.locator(".exam-row")).toHaveCount(course.exams.length);
+      const link = page.locator(".course-status a");
+      await expect(link).toHaveText(`Materia vigente: ${successor.name} · ${successor.code}`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await link.click();
+      await expect(page).toHaveURL(`${base}/${successor.school}/${successor.slug}/`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(successor.name);
+    }
+  }
+});

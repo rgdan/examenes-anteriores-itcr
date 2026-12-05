@@ -408,7 +408,18 @@ h2 {
   letter-spacing: 0.06em;
 }
 .course-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
   margin: 1rem 0 0;
+}
+.course-status a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .course-status .retired-label {
   padding: 0.3rem 0.65rem;

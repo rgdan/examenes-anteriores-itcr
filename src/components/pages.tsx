@@ -6,7 +6,7 @@ import {
   type Course,
   type ExamGroup,
 } from "../lib/catalog";
-import { schoolPath } from "../lib/paths";
+import { coursePath, schoolPath } from "../lib/paths";
 import { examLabel, partialLabel, labels } from "../lib/labels";
 import { SiteShell } from "./site-shell";
 import { CourseDirectory } from "./course-directory";
@@ -160,6 +160,11 @@ export function RoutedPage({ segments }: { segments: string[] }) {
         {course.isDefunct && (
           <p className="course-status">
             <span className="retired-label">{labels.retired}</span>
+            {course.successor && (
+              <Link prefetch={false} href={coursePath(course.successor.school, course.successor.slug)}>
+                {labels.currentCourse}: {course.successor.name} · {course.successor.code}
+              </Link>
+            )}
           </p>
         )}
       </div>
