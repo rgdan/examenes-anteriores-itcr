@@ -52,7 +52,12 @@ export function ExamFilter({
   return (
     <div className="course-exams" ref={root}>
       <details className="exam-filter-disclosure" ref={disclosure} hidden={!ready}>
-        <summary>Filtrar{selected && ` · ${partials.find(({ value }) => value === selected)?.label}`}</summary>
+        <summary aria-label={labels.filterExams}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 4h18l-7 8v7l-4 2v-9Z" />
+          </svg>
+          {selected && <span>{partials.find(({ value }) => value === selected)?.label}</span>}
+        </summary>
         <div className="exam-filter">
           <label htmlFor={id}>{labels.showExams}</label>
           <select id={id} defaultValue="" onChange={(event) => filter(event.target.value)}>

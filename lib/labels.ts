@@ -6,6 +6,7 @@ export const labels = {
   schools: "Escuelas",
   privacy: "Privacidad",
   settings: "Ajustes",
+  filterExams: "Filtrar exámenes",
   showExams: "Mostrar",
   allExams: "Todos los exámenes",
   close: "Cerrar",
