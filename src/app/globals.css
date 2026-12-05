@@ -675,9 +675,11 @@ h2 {
   letter-spacing: -0.04em;
 }
 .exam-section > summary > span {
+  min-width: 0;
   margin-inline-start: auto;
   color: var(--muted);
   font-size: 0.85rem;
+  overflow-wrap: anywhere;
 }
 .exam-section > summary::after {
   content: "";
