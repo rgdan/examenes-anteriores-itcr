@@ -18,7 +18,10 @@ export function HomePage() {
   const catalog = getCatalog();
   return (
     <SiteShell home>
-      <h1 className="sr-only">Exámenes anteriores ITCR</h1>
+      <div className="catalog-heading">
+        <h1>Exámenes<br />anteriores.</h1>
+        <span>ITCR</span>
+      </div>
       <CourseDirectory courses={catalog.courses} />
     </SiteShell>
   );
