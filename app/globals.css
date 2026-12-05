@@ -332,7 +332,7 @@ h2 {
   letter-spacing: 0.06em;
 }
 .course-status {
-  margin: 0 0 1.5rem;
+  margin: 1rem 0 0;
 }
 .course-status .retired-label {
   padding: 0.3rem 0.65rem;
@@ -469,15 +469,9 @@ h2 {
 .course-exams [hidden] {
   display: none;
 }
-.course-title-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-.course-title-row h1 { min-width: 0; }
 .exam-filter-disclosure {
   position: relative;
-  flex: none;
+  float: right;
   max-width: 45%;
 }
 .exam-filter-disclosure > summary {
@@ -529,12 +523,17 @@ h2 {
     font-size: 1rem;
   }
 }
+.professor-section { margin-bottom: 2rem; }
 .professor-heading {
-  margin: 2rem 0 1rem;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 0 1rem;
   color: var(--link);
   font-size: 0.85rem;
 }
 .exam-section {
+  clear: both;
   border-top: 1px solid var(--ink);
 }
 .exam-section:last-child {
