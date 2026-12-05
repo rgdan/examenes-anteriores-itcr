@@ -10,13 +10,14 @@ test("social titles preserve long accented names within the image", () => {
     "Álgebra y cálculo diferencial e integral ".repeat(4).slice(0, 160).trim(),
     "Á".repeat(160),
     "W".repeat(160),
+    "m".repeat(160),
   ]) {
     const { fontSize, lines } = fitTitle(title);
-    assert.ok(fontSize >= 40 && fontSize <= 82);
-    assert.ok(lines.length * fontSize * 1.12 <= 280);
+    assert.ok(fontSize >= 40 && fontSize <= 176);
+    assert.ok(lines.length * fontSize * 1.12 <= 310);
     assert.equal(lines.join("").replace(/\s/g, ""), title.replace(/\s/g, ""));
   }
-  assert.equal(fitTitle("Física").fontSize, 82);
+  assert.equal(fitTitle("Física").fontSize, 176);
   assert.ok(fitTitle("Cálculo diferencial e integral").lines.length <= 2);
 });
 
@@ -45,7 +46,8 @@ test("site and subject layouts render accented titles with the local fonts", asy
   const images = [];
   for (const [type, title, code] of [
     ["site", "Exámenes anteriores", ""],
-    ["school", "Matemática", "Escuela"],
+    ["school", "Matemática", ""],
+    ["course", "Matemática", ""],
     ["course", "Cálculo diferencial e integral", "MA1102"],
     ["course", "Álgebra y cálculo diferencial e integral ".repeat(4).slice(0, 160).trim(), ""],
   ]) {
@@ -65,4 +67,5 @@ test("site and subject layouts render accented titles with the local fonts", asy
     images.push(png);
   }
   assert.notDeepEqual(images[0], images[2]);
+  assert.notDeepEqual(images[1], images[2]);
 });

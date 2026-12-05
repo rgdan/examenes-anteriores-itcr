@@ -13,21 +13,21 @@ function textWidth(text, fontSize) {
   return [...text].reduce(
     (width, char) =>
       width +
-      (/[MW@]/.test(char)
+      (/[MWmw@]/.test(char)
         ? 0.95
         : /[A-ZÁÉÍÓÚÑ]/.test(char)
-          ? 0.78
+          ? 0.75
           : /[ilI.,:;!| ]/.test(char)
-            ? 0.35
-            : 0.68) *
+            ? 0.32
+            : 0.58) *
         fontSize,
     0,
   );
 }
 
-export function fitTitle(title) {
+export function fitTitle(title, maxHeight = 310) {
   const text = title.trim().replace(/\s+/g, " ");
-  for (const fontSize of [82, 68, 58, 48, 40]) {
+  for (const fontSize of [176, 160, 144, 128, 112, 96, 80, 64, 48, 40]) {
     const lines = [];
     let line = "";
     for (const word of text.split(" ")) {
@@ -46,7 +46,7 @@ export function fitTitle(title) {
       }
     }
     if (line) lines.push(line);
-    if (lines.length * fontSize * 1.12 <= 280) return { fontSize, lines };
+    if (lines.length * fontSize * 1.12 <= maxHeight) return { fontSize, lines };
     if (fontSize === 40) {
       const fixedLines = [];
       let current = "";
@@ -58,7 +58,7 @@ export function fitTitle(title) {
         current += char;
       }
       if (current) fixedLines.push(current);
-      if (fixedLines.length * fontSize * 1.12 <= 280)
+      if (fixedLines.length * fontSize * 1.12 <= maxHeight)
         return { fontSize, lines: fixedLines };
     }
   }
@@ -70,79 +70,80 @@ export function courseSubtitle(course) {
 }
 
 export function preview(title, subtitle, type, code = "") {
+  const ink = "#17191e";
+  const blue = "#2349db";
+  const yellow = "#dce65a";
+  const paper = "#fffefa";
+  const { fontSize, lines } = fitTitle(title, type === "site" ? 360 : 310);
   const canvas = {
     width: "100%", height: "100%", display: "flex", position: "relative",
-    overflow: "hidden", fontFamily: "Archivo", color: "#17191e",
+    overflow: "hidden", fontFamily: "Archivo", color: ink,
+    background: type === "site" ? blue : type === "school" ? yellow : "#efefe7",
   };
-  const ink = "#17191e";
+  const titleBlock = (top, height, color = ink) => h("div", { style: {
+    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+    position: "absolute", left: 76, top, width: 1048, height,
+    color, fontSize, fontWeight: 700, lineHeight: 1.04,
+    letterSpacing: "-0.045em", textAlign: "center",
+  } }, ...lines.map((line, index) => h("div", { key: index }, line)));
+
   if (type === "site") {
-    return h("div", { style: { ...canvas, background: "#2349db" } },
+    return h("div", { style: canvas },
       h("div", { style: {
-        position: "absolute", left: 54, top: 48, padding: "10px 18px",
-        background: "#dce65a", border: `4px solid ${ink}`,
-        boxShadow: `6px 6px 0 ${ink}`, fontSize: 24, fontWeight: 700,
-      } }, "ITCR · REPOSITORIO PÚBLICO"),
+        display: "flex", justifyContent: "center", position: "absolute", top: 44, width: "100%",
+      } }, h("div", { style: {
+        padding: "9px 24px", background: yellow, border: `4px solid ${ink}`,
+        boxShadow: `6px 6px 0 ${ink}`, fontSize: 34, fontWeight: 700,
+      } }, "ITCR")),
+      titleBlock(132, 360, paper),
       h("div", { style: {
-        display: "flex", flexDirection: "column", position: "absolute", left: 54, top: 157,
-        color: "#fffefa", fontSize: 100, fontWeight: 700, lineHeight: 1.02,
-        letterSpacing: "-0.05em",
-      } }, ...title.split(" ").map((line, index) => h("div", { key: index }, line))),
-      h("div", { style: {
-        position: "absolute", left: 54, bottom: 65, padding: "12px 18px",
-        background: "#fffefa", border: `4px solid ${ink}`,
-        boxShadow: `6px 6px 0 ${ink}`, fontSize: 28, fontWeight: 700,
-      } }, "PDF · Acceso público"),
-      h("div", { style: {
-        display: "flex", flexDirection: "column", position: "absolute", left: 820, top: 112,
-        width: 312, height: 398, padding: 30, background: "#fffefa",
-        border: `4px solid ${ink}`, boxShadow: `14px 14px 0 ${ink}`, transform: "rotate(5deg)",
-      } },
-        h("div", { style: { fontSize: 44, fontWeight: 700 } }, "EXAMEN"),
-        h("div", { style: { height: 4, background: ink, marginTop: 22, marginBottom: 30 } }),
-        ...[215, 180, 225, 150].map((width, index) => h("div", { key: index, style: {
-          width, height: 7, marginBottom: 24, background: ink,
-        } })),
-        h("div", { style: {
-          width: 108, height: 66, marginTop: 8, background: "#dce65a", border: `4px solid ${ink}`,
-        } }),
-      ),
+        display: "flex", justifyContent: "center", position: "absolute", bottom: 50,
+        width: "100%", color: paper, fontSize: 30,
+      } }, subtitle),
     );
   }
 
-  const { fontSize, lines } = fitTitle(title);
-  return h("div", { style: { ...canvas, background: "#efefe7" } },
+  if (type === "school") {
+    return h("div", { style: canvas },
+      h("div", { style: {
+        display: "flex", alignItems: "center", justifyContent: "center",
+        position: "absolute", top: 0, width: "100%", height: 88,
+        color: paper, background: blue, borderBottom: `4px solid ${ink}`,
+        fontSize: 30, fontWeight: 700,
+      } }, "Exámenes anteriores ITCR"),
+      h("div", { style: {
+        display: "flex", justifyContent: "center", position: "absolute", top: 146, width: "100%",
+      } }, h("div", { style: {
+        padding: "8px 24px", background: paper, border: `4px solid ${ink}`,
+        boxShadow: `6px 6px 0 ${ink}`, fontSize: 30, fontWeight: 700,
+      } }, "Escuela")),
+      titleBlock(234, 310),
+    );
+  }
+
+  return h("div", { style: canvas },
     h("div", { style: {
-      position: "absolute", left: 0, top: 0, width: "100%", height: 76,
-      background: "#2349db", borderBottom: `4px solid ${ink}`,
-    } }),
+      display: "flex", alignItems: "center", justifyContent: "center",
+      position: "absolute", top: 0, width: "100%", height: 76,
+      borderBottom: `4px solid ${ink}`, fontSize: 28, fontWeight: 700,
+    } }, "Exámenes anteriores ITCR"),
     h("div", { style: {
-      position: "absolute", left: 54, top: 20, color: "#fffefa", fontSize: 27, fontWeight: 700,
-    } }, "EXÁMENES ANTERIORES ITCR"),
-    h("div", { style: {
-      position: "absolute", left: 34, top: 98, width: 1128, height: 408,
-      background: "#fffefa", border: `4px solid ${ink}`, boxShadow: `10px 10px 0 ${ink}`,
+      position: "absolute", left: 30, top: 102, width: 1130, height: 408,
+      background: paper, border: `4px solid ${ink}`, boxShadow: `10px 10px 0 ${ink}`,
     } }),
     code ? h("div", { style: {
-      position: "absolute", left: 54, top: 108, padding: "7px 16px", background: "#dce65a",
-      border: `3px solid ${ink}`, boxShadow: `5px 5px 0 ${ink}`,
-      fontSize: 30, fontWeight: 700,
-    } }, code) : null,
+      display: "flex", justifyContent: "center", position: "absolute", top: 121, width: "100%",
+    } }, h("div", { style: {
+      padding: "5px 18px", background: yellow, border: `3px solid ${ink}`,
+      boxShadow: `5px 5px 0 ${ink}`, fontSize: 32, fontWeight: 700,
+    } }, code)) : null,
+    titleBlock(code ? 190 : 136, code ? 308 : 362),
     h("div", { style: {
-      display: "flex", flexDirection: "column", position: "absolute", left: 54,
-      top: code ? 187 : 142, width: 1048, fontSize, fontWeight: 700,
-      lineHeight: 1.06, letterSpacing: "-0.04em",
-    } }, ...lines.map((line, index) => h("div", { key: index }, line))),
-    h("div", { style: {
-      position: "absolute", left: 54, bottom: 104, width: 1092, height: 4, background: ink,
-    } }),
-    h("div", { style: {
-      position: "absolute", left: 54, bottom: 42, fontSize: 30, fontWeight: 700,
+      display: "flex", alignItems: "center", justifyContent: "center",
+      position: "absolute", bottom: 0, width: "100%", height: 84,
+      color: paper, background: blue, borderTop: `4px solid ${ink}`,
+      fontSize: 32, fontWeight: 700,
     } }, subtitle),
-    h("div", { style: {
-      position: "absolute", right: 54, bottom: 35, padding: "8px 14px",
-      background: "#dce65a", border: `4px solid ${ink}`, boxShadow: `5px 5px 0 ${ink}`,
-      fontSize: 22, fontWeight: 700,
-    } }, type === "course" ? "Materia" : "Escuela"),
   );
 }
 
