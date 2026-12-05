@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * @file Node CLI that scans exams/, validates paths and filenames, and writes index.json.
+ * @file Node CLI that scans exams/, validates paths and filenames, and writes .generated/index.json.
  */
 
 /**
@@ -28,15 +28,14 @@
  * @property {ExamKind} kind
  * @property {string} kindCode - E for enunciado, S for solution
  * @property {ExamVariant} variant
- * @property {string|null} variantCode - E when extraordinario, otherwise null
+ * @property {string|null} variation
  * @property {string} fileName
- * @property {string} title - Human-readable title derived from the filename
  */
 
 /**
  * @typedef {Object} SchoolMetadata
  * @property {string} properSpelling - Display name for the school
- * @property {string} informationBlurb - Optional info shown on the school tab
+ * @property {string} informationBlurb - Archive description, retained for metadata validation
  */
 
 /**
@@ -49,15 +48,6 @@
  */
 
 /**
- * @typedef {Object} IndexPayload
- * @property {string} generatedAt - ISO timestamp
- * @property {number} total - Number of indexed PDFs
- * @property {Object.<string, SchoolMetadata>} schoolMetadata
- * @property {Object.<string, SubjectMetadata>} subjectMetadata - Keys are "school/subject"
- * @property {ExamItem[]} items
- */
-
-/**
  * @typedef {Object} ParsedFileCode
  * @property {string} parcial
  * @property {SemesterCode} semester
@@ -65,7 +55,7 @@
  * @property {string} kindCode
  * @property {ExamKind} kind
  * @property {ExamVariant} variant
- * @property {string|null} variantCode
+ * @property {string|null} variation
  */
 
 /**
@@ -77,45 +67,23 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-/** Repository root (parent of scripts/). */
 const REPO_ROOT = path.resolve(__dirname, "..");
-/** Local mirror of the exams archive synced by CI. */
 const EXAMS_DIR = path.join(REPO_ROOT, "exams");
-/** Relative URL prefix for PDF links in the generated index (served from the repo root at deploy time). */
 const EXAMS_BASE_URL = "exams";
-/** Output path for the generated index. */
-const OUTPUT_FILE = path.join(REPO_ROOT, "index.json");
+const OUTPUT_FILE = path.join(REPO_ROOT, ".generated/index.json");
 
-/** Lowercase snake_case pattern for subject folder names. */
 const SUBJECT_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
-/** Lowercase snake_case pattern for school folder names. */
 const SCHOOL_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
-/** Lowercase snake_case pattern for professor folder names. */
 const PROFESSOR_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
-/** Matches PX_IS_YYYY_E, RP_IS_YYYY_E, PX_V_YYYY_E, etc.; optional trailing _E marks extraordinario, and optional _V<num> marks variation. */
+// A second _E marks extraordinario; a final _V<number> keeps variations separate.
 const REGULAR_CODE_PATTERN = /^(P([1-9][0-9]*)|RP)_(IS|IIS|V)_([0-9]{4})_([ES])(?:_(E))?(?:_(V[0-9]+))?$/i;
-/** Matches S_IS_YYYY_E or S_V_YYYY_E suficiencia exam filenames; optional _V<num> variation. */
 const SUFICIENCIA_CODE_PATTERN = /^S_(IS|IIS|V)_([0-9]{4})_([ES])(?:_(V[0-9]+))?$/i;
-/** Metadata filename expected in school and subject folders. */
 const METADATA_FILE_NAME = "metadata.json";
-/** Numeric sort order for semester codes. */
 const SEMESTER_ORDER = { IS: 1, IIS: 2, V: 3 };
-/** Sentinel folder name that marks Verano exam paths. */
 const VERANO_FOLDER = "verano";
-/** Numeric sort order for exam variants. */
 const VARIANT_ORDER = { regular: 0, extraordinario: 1, suficiencia: 2 };
 
-/** In-memory cache for subject metadata loaded during indexing. */
 const subjectMetadataCache = new Map();
-
-/** Derives a display title from a PDF filename. */
-function titleFromFilename(fileName) {
-  return fileName
-    .replace(/\.pdf$/i, "")
-    .replace(/[-_]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 /**
  * Parses an exam PDF filename into structured fields.
@@ -139,7 +107,6 @@ function parseFileCode(fileName) {
       kindCode,
       kind: kindCode === "E" ? "enunciado" : "solution",
       variant: "suficiencia",
-      variantCode: null,
       variation
     };
   }
@@ -167,23 +134,22 @@ function parseFileCode(fileName) {
     kindCode,
     kind: kindCode === "E" ? "enunciado" : "solution",
     variant,
-    variantCode,
     variation
   };
 }
 
-/** Compares exam items by variant (regular, extraordinario, suficiencia). */
 function variantSort(a, b) {
-  return (VARIANT_ORDER[a.variant] || 99) - (VARIANT_ORDER[b.variant] || 99) || (a.variant || "").localeCompare(b.variant || "");
+  return (VARIANT_ORDER[a.variant] ?? 99) - (VARIANT_ORDER[b.variant] ?? 99) || (a.variant || "").localeCompare(b.variant || "");
 }
 
-/** Compares exam items by semester code (IS before IIS). */
 function semesterSort(a, b) {
   return (SEMESTER_ORDER[a.semester] || 99) - (SEMESTER_ORDER[b.semester] || 99) || a.semester.localeCompare(b.semester);
 }
 
-/** Compares exam items by parcial code numerically; RP sorts last. */
 function parcialSort(a, b) {
+  if (a.parcial === b.parcial) {
+    return 0;
+  }
   if (a.parcial === "RP") {
     return 1;
   }
@@ -198,12 +164,10 @@ function parcialSort(a, b) {
   return a.parcial.localeCompare(b.parcial);
 }
 
-/** Returns a case-insensitive sorted copy of a string array. */
 function sorted(array) {
   return array.slice().sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
 }
 
-/** Converts a slug to title case with spaces. */
 function titleFromSlug(value) {
   return value
     .replace(/[-_]+/g, " ")
@@ -212,12 +176,10 @@ function titleFromSlug(value) {
     .replace(/\b\w/g, (match) => match.toUpperCase());
 }
 
-/** Returns true for non-null, non-array objects. */
 function isPlainObject(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-/** Asserts a metadata field is a string. @throws {Error} */
 function assertString(value, fieldName, relativePath) {
   if (typeof value !== "string") {
     throw new Error(`Invalid '${fieldName}' in ${relativePath}. Expected a string.`);
@@ -225,7 +187,6 @@ function assertString(value, fieldName, relativePath) {
   return value;
 }
 
-/** Asserts a metadata field is a non-empty trimmed string. @throws {Error} */
 function assertNonEmptyString(value, fieldName, relativePath) {
   const stringValue = assertString(value, fieldName, relativePath).trim();
   if (!stringValue) {
@@ -234,7 +195,6 @@ function assertNonEmptyString(value, fieldName, relativePath) {
   return stringValue;
 }
 
-/** Asserts a metadata field is a boolean. @throws {Error} */
 function assertBoolean(value, fieldName, relativePath) {
   if (typeof value !== "boolean") {
     throw new Error(`Invalid '${fieldName}' in ${relativePath}. Expected a boolean.`);
@@ -242,7 +202,6 @@ function assertBoolean(value, fieldName, relativePath) {
   return value;
 }
 
-/** Asserts a metadata field is a finite number. @throws {Error} */
 function assertNumber(value, fieldName, relativePath) {
   if (typeof value !== "number" || Number.isNaN(value)) {
     throw new Error(`Invalid '${fieldName}' in ${relativePath}. Expected a number.`);
@@ -277,7 +236,6 @@ function readJsonFile(absolutePath) {
   }
 }
 
-/** Returns default school metadata derived from the folder slug. */
 function defaultSchoolMetadata(school) {
   return {
     properSpelling: titleFromSlug(school),
@@ -285,7 +243,6 @@ function defaultSchoolMetadata(school) {
   };
 }
 
-/** Returns default subject metadata derived from the folder slug. */
 function defaultSubjectMetadata(subject) {
   return {
     properSpelling: titleFromSlug(subject),
@@ -430,12 +387,18 @@ function walkDirectory(currentDir, onFile) {
   if (!fs.existsSync(currentDir)) {
     return;
   }
+  if (fs.lstatSync(currentDir).isSymbolicLink()) {
+    throw new Error(`Symbolic links are not allowed in the exam archive: ${path.relative(REPO_ROOT, currentDir)}`);
+  }
 
   const entries = sorted(fs.readdirSync(currentDir, { withFileTypes: true }).map((entry) => entry.name));
 
   for (const name of entries) {
     const absolutePath = path.join(currentDir, name);
-    const stats = fs.statSync(absolutePath);
+    const stats = fs.lstatSync(absolutePath);
+    if (stats.isSymbolicLink()) {
+      throw new Error(`Symbolic links are not allowed in the exam archive: ${path.relative(REPO_ROOT, absolutePath)}`);
+    }
 
     if (stats.isDirectory()) {
       walkDirectory(absolutePath, onFile);
@@ -571,15 +534,13 @@ function validateAndBuildItem(absoluteFilePath) {
     kind: parsedCode.kind,
     kindCode: parsedCode.kindCode,
     variant: parsedCode.variant,
-    variantCode: parsedCode.variantCode,
     variation: parsedCode.variation,
-    fileName,
-    title: titleFromFilename(fileName)
+    fileName
   };
 }
 
 /**
- * Scans exams/, validates all PDFs, sorts items, collects metadata, and writes index.json.
+ * Scans exams/, validates all PDFs, sorts items, collects metadata, and writes .generated/index.json.
  *
  * @returns {number} Total number of indexed PDFs
  */
@@ -610,21 +571,15 @@ function generateIndex() {
   const { schoolMetadata, subjectMetadata } = collectMetadata(items);
 
   const payload = {
-    generatedAt: new Date().toISOString(),
-    total: items.length,
-    stats: {
-      schools: Object.keys(schoolMetadata).length,
-      subjects: Object.keys(subjectMetadata).length,
-      exams: items.length
-    },
     schoolMetadata,
     subjectMetadata,
     items
   };
 
+  fs.mkdirSync(path.dirname(OUTPUT_FILE), { recursive: true });
   fs.writeFileSync(OUTPUT_FILE, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
-  return payload.total;
+  return items.length;
 }
 
 const total = generateIndex();
-console.log(`Generated index.json with ${total} PDF file(s).`);
+console.log(`Generated .generated/index.json with ${total} PDF file(s).`);
