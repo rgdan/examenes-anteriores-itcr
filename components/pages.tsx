@@ -123,7 +123,7 @@ export function RoutedPage({ segments = [] }: { segments?: string[] }) {
     return (
       <SiteShell school={school.slug}>
         <nav className="breadcrumbs" aria-label="Ubicación">
-          <Link prefetch={false} href="/es/">
+          <Link prefetch={false} href="/">
             {labels.home}
           </Link>
           <span aria-hidden="true">/</span>
@@ -141,7 +141,7 @@ export function RoutedPage({ segments = [] }: { segments?: string[] }) {
   return (
     <SiteShell school={school.slug}>
       <nav className="breadcrumbs" aria-label="Ubicación">
-        <Link prefetch={false} href="/es/">
+        <Link prefetch={false} href="/">
           {labels.home}
         </Link>
         <span aria-hidden="true">/</span>

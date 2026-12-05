@@ -24,7 +24,7 @@ npm ci
 npm run dev
 ```
 
-The local app is available at `http://localhost:3000/examenes-anteriores-itcr/es/`. The exported-site preview is available at `http://localhost:3000/examenes-anteriores-itcr/es/` after `npm run preview`.
+The local app is available at `http://localhost:3000/examenes-anteriores-itcr/`. The exported-site preview is available at `http://localhost:3000/examenes-anteriores-itcr/` after `npm run preview`.
 
 ## Change conventions
 
@@ -37,7 +37,7 @@ The local app is available at `http://localhost:3000/examenes-anteriores-itcr/es
 
 ## Data and navigation contracts
 
-- Public routes use `/es/<school>/<subject>/`; preserve the `/examenes-anteriores-itcr` GitHub Pages base path and links that work when opened directly. The header shows the project name as text. Phones use a native school popover with direct links; its button works without scripts and older browsers retain inline links. All exam years start collapsed.
+- Public routes use `/<school>/<subject>/`; preserve the `/examenes-anteriores-itcr` GitHub Pages base path and links that work when opened directly. The header shows the project name as text. Phones use a native school popover with direct links; its button works without scripts and older browsers retain inline links. All exam years start collapsed.
 - Archive names use positive partial numbers without leading zeroes. Summer exams use `verano/`. Enunciado and solution files use `_E` and `_S` and share the same exam identity; preserve variants and variations when changing grouping.
 
 ## Skills and project guidance

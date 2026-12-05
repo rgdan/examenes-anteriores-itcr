@@ -14,7 +14,7 @@ export default function NotFound() {
         <p>
           Esta página no está en el archivo.
         </p>
-        <Link prefetch={false} href="/es/" className="doc-link primary">
+        <Link prefetch={false} href="/" className="doc-link primary">
           Ver materias <span aria-hidden="true">→</span>
         </Link>
       </SiteShell>

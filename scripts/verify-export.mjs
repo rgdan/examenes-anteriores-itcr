@@ -32,6 +32,7 @@ function checkPage(route, image, title) {
     !html.includes('fetch("index.json"'),
     "Full catalog must not be fetched",
   );
+  assert.ok(!html.includes("/examenes-anteriores-itcr/es/"), `${route}: no locale-prefixed links`);
   if (title)
     assert.ok(
       html.includes(title.replaceAll("&", "&amp;")),
@@ -44,18 +45,19 @@ function checkPage(route, image, title) {
   checked++;
 }
 const images = ["site.png"];
-checkPage("es", "site.png");
-checkPage("es/privacidad", "site.png");
+checkPage("", "site.png");
+checkPage("privacidad", "site.png");
 for (const school of catalog.schools) {
   const image = `school-${school.slug}.png`;
   images.push(image);
-  checkPage(`es/${school.slug}`, image, school.name);
+  checkPage(school.slug, image, school.name);
 }
 for (const course of catalog.courses) {
   const image = `course-${course.school}-${course.slug}.png`;
   images.push(image);
-  checkPage(`es/${course.school}/${course.slug}`, image, course.name);
+  checkPage(`${course.school}/${course.slug}`, image, course.name);
 }
+assert.ok(!existsSync("out/es"), "Locale-prefixed routes must not be exported");
 assert.ok(!existsSync("out/en"), "English routes must not be exported");
 assert.deepEqual(readdirSync("out/og").sort(), images.sort(), "Unexpected or missing OG images");
 for (const item of payload.items)

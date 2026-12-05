@@ -1,14 +1,13 @@
-import { getCatalog, getCourse } from "../../../lib/catalog";
-import { privacyPath } from "../../../lib/paths";
-import { pageMetadata } from "../../../lib/metadata";
-import { labels } from "../../../lib/labels";
-import { RoutedPage } from "../../../components/pages";
+import { getCatalog, getCourse } from "../../lib/catalog";
+import { privacyPath } from "../../lib/paths";
+import { pageMetadata } from "../../lib/metadata";
+import { labels } from "../../lib/labels";
+import { RoutedPage } from "../../components/pages";
 
-type Params = { segments?: string[] };
+type Params = { segments: string[] };
 export const dynamicParams = false;
 export function generateStaticParams() {
   return [
-    { segments: [] },
     { segments: ["privacidad"] },
     ...getCatalog().schools.map((school) => ({ segments: [school.slug] })),
     ...getCatalog().courses.map((course) => ({
@@ -21,8 +20,8 @@ export async function generateMetadata({
 }: {
   params: Promise<Params>;
 }) {
-  const { segments = [] } = await params;
-  const path = `/es/${segments.length ? segments.map(encodeURIComponent).join("/") + "/" : ""}`;
+  const { segments } = await params;
+  const path = `/${segments.map(encodeURIComponent).join("/")}/`;
   if (path === privacyPath) return pageMetadata(path, labels.privacy);
   const school = getCatalog().schools.find((item) => item.slug === segments[0]);
   if (school && segments.length === 1)

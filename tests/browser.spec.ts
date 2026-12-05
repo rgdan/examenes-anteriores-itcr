@@ -11,7 +11,7 @@ const course = catalog.courses.find((item) =>
     (exam) => exam.statement,
   ),
 )!;
-const courseUrl = `${base}/es/${course.school}/${course.slug}/`;
+const courseUrl = `${base}/${course.school}/${course.slug}/`;
 
 test("pre-rendered browsing, normalized search, real PDFs and metadata", async ({
   page,
@@ -21,7 +21,7 @@ test("pre-rendered browsing, normalized search, real PDFs and metadata", async (
   const requests: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("request", (request) => requests.push(request.url()));
-  await page.goto(`${base}/es/`);
+  await page.goto(`${base}/`);
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
     "href", `${base}/favicon-exam.svg`,
   );
@@ -113,10 +113,16 @@ test("parcial filtering spans years, updates counts, and restores the full archi
     .find((item) => item.exams.some((exam) => exam.parcial === "S") &&
       item.exams.some((exam) => exam.parcial === "RP"))!;
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.goto(`${base}/es/${subject.school}/${subject.slug}/`);
+  await page.goto(`${base}/${subject.school}/${subject.slug}/`);
   const filter = page.getByLabel("Mostrar", { exact: true });
   const disclosure = page.locator(".exam-filter-disclosure > summary");
   await expect(filter).toBeHidden();
+  await expect(disclosure).toHaveAccessibleName("Filtrar exámenes");
+  await expect(disclosure).toHaveText("");
+  await expect(disclosure.locator("svg")).toBeVisible();
+  const target = (await disclosure.boundingBox())!;
+  expect(target.width).toBeGreaterThanOrEqual(44);
+  expect(target.height).toBeGreaterThanOrEqual(44);
   await disclosure.focus();
   await page.keyboard.press("Enter");
   await expect(filter).toBeVisible();
@@ -174,7 +180,7 @@ test("blocked storage preserves browsing and temporary appearance choices", asyn
       },
     });
   });
-  await page.goto(`${base}/es/`);
+  await page.goto(`${base}/`);
   await page.locator(".settings-menu summary").click();
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
@@ -195,7 +201,7 @@ test("blocked storage preserves browsing and temporary appearance choices", asyn
 test("visible school navigation, legacy links and narrow layouts", async ({
   page,
 }) => {
-  await page.goto(`${base}/es/`);
+  await page.goto(`${base}/`);
   const navigation = page.locator(".school-navigation");
   await expect(navigation.getByRole("link")).toHaveCount(
     catalog.schools.length,
@@ -232,7 +238,7 @@ test("visible school navigation, legacy links and narrow layouts", async ({
     ).toBe(true);
   }
   await page.goto(`${base}/#/unknown_school/unknown_course`);
-  await expect(page).toHaveURL(`${base}/es/`);
+  await expect(page).toHaveURL(`${base}/`);
 });
 
 test("phone navigation, settings and exam actions fit touch layouts and larger text", async ({
@@ -247,7 +253,7 @@ test("phone navigation, settings and exam actions fit touch layouts and larger t
   try {
     for (const width of [320, 360, 390, 600, 768]) {
       await page.setViewportSize({ width, height: 780 });
-      await page.goto(`${base}/es/`);
+      await page.goto(`${base}/`);
       const nav = page.getByRole("navigation", { name: "Escuelas", exact: true });
       const links = nav.getByRole("link");
       if (width <= 600) {
@@ -268,9 +274,9 @@ test("phone navigation, settings and exam actions fit touch layouts and larger t
       } else {
         await links.last().tap();
       }
-      await expect(page).not.toHaveURL(`${base}/es/`);
+      await expect(page).not.toHaveURL(`${base}/`);
       await page.locator(".navigation-bar").getByRole("link", { name: "Inicio", exact: true }).tap();
-      await expect(page).toHaveURL(`${base}/es/`);
+      await expect(page).toHaveURL(`${base}/`);
       await page.locator(".settings-menu > summary").tap();
       const panel = await page.locator(".settings-panel").boundingBox();
       expect(panel!.x).toBeGreaterThanOrEqual(0);
@@ -305,8 +311,9 @@ test("preview serves the root and rejects paths outside its export", async ({
     403,
   );
   expect((await request.get(`${base}/%ZZ`)).status()).toBe(400);
-  expect((await request.post(`${base}/es/`)).status()).toBe(405);
+  expect((await request.post(`${base}/`)).status()).toBe(405);
   expect((await request.get(`${base}/index.json`)).status()).toBe(404);
+  expect((await request.get(`${base}/es/`)).status()).toBe(404);
   expect((await request.get(`${base}/en/`)).status()).toBe(404);
   expect((await request.get(`${base}/en/${course.school}/${course.slug}/`)).status()).toBe(404);
   const missing = await request.get(`${base}/missing-course/`);
@@ -320,7 +327,7 @@ test("preview serves the root and rejects paths outside its export", async ({
 test("static HTML is useful without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  await page.goto(`http://127.0.0.1:3000${base}/es/`);
+  await page.goto(`http://127.0.0.1:3000${base}/`);
   await expect(page.locator(".course-row")).toHaveCount(catalog.courses.length);
   await page.locator(".school-picker > button").click();
   await expect(page.getByRole("navigation", { name: "Escuelas", exact: true })).toBeVisible();
@@ -336,7 +343,7 @@ test("accessible themes, privacy, and representative screenshots", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto(`${base}/es/`);
+  await page.goto(`${base}/`);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     expect(
@@ -369,13 +376,13 @@ test("accessible themes, privacy, and representative screenshots", async ({
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   await page.screenshot({ path: "docs/v2-course-dark.png", animations: "disabled" });
   expect(await page.locator(".course-heading h1").evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeLessThanOrEqual(48);
-  await page.goto(`${base}/es/fisica/`);
+  await page.goto(`${base}/fisica/`);
   expect(await page.locator(".school-heading h1").evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeLessThanOrEqual(48);
   await expect(page.locator(".course-row").first()).toBeInViewport({ ratio: 1 });
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   await page.screenshot({ path: "docs/v2-school-dark.png", animations: "disabled" });
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto(`${base}/es/privacidad/`);
+  await page.goto(`${base}/privacidad/`);
   await expect(
     page.getByRole("heading", { name: "Preferencia de apariencia" }),
   ).toBeVisible();

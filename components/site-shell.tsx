@@ -19,7 +19,7 @@ export function SiteShell({
     <>
       <header className="site-header">
         <div className="header-inner">
-          <Link prefetch={false} className="brand" href="/es/">
+          <Link prefetch={false} className="brand" href="/">
             <span>
               Exámenes anteriores
               <small>ITCR</small>
@@ -35,7 +35,7 @@ export function SiteShell({
           <Link
             prefetch={false}
             className="home-button"
-            href="/es/"
+            href="/"
             aria-label={labels.home}
             aria-current={home ? "page" : undefined}
           >

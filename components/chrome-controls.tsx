@@ -150,11 +150,11 @@ export function LegacyLinks({ routes }: { routes: string[] }) {
         )
           return;
         if (!routes.includes(segments.join("/"))) {
-          location.replace(`${BASE_PATH}/es/`);
+          location.replace(`${BASE_PATH}/`);
           return;
         }
         location.replace(
-          `${BASE_PATH}/es/${segments.map(encodeURIComponent).join("/")}${segments.length ? "/" : ""}`,
+          `${BASE_PATH}/${segments.map(encodeURIComponent).join("/")}${segments.length ? "/" : ""}`,
         );
       } catch {
         /* Malformed bookmarks leave the Spanish directory usable. */

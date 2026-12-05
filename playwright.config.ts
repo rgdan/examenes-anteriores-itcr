@@ -12,7 +12,7 @@ export default defineConfig({
   },
   webServer: {
     command: "npm run preview",
-    url: "http://127.0.0.1:3000/examenes-anteriores-itcr/es/",
+    url: "http://127.0.0.1:3000/examenes-anteriores-itcr/",
     reuseExistingServer: !process.env.CI,
   },
 });
