@@ -1,48 +1,48 @@
 :root {
   color-scheme: light dark;
-  --page: #f6f4ef;
-  --surface: #fffdfa;
-  --ink: #4a413c;
-  --muted: #73675e;
-  --line: #ded5cc;
-  --hover: #efe8df;
-  --link: #855337;
-  --focus: #855337;
-  --notice: #eee0d2;
-  --accent: #bb6c43;
-  --action: #4a413c;
-  --action-text: #fffdfa;
+  --page: #f8f9fa;
+  --surface: #ffffff;
+  --ink: #24272c;
+  --muted: #626a74;
+  --line: #d9dde2;
+  --hover: #eff2f6;
+  --link: #365e9a;
+  --focus: #365e9a;
+  --notice: #eaf0f8;
+  --accent: #507bb8;
+  --action: #365e9a;
+  --action-text: #ffffff;
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
 }
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
-  --page: #24211f;
-  --surface: #2d2926;
-  --ink: #ebefee;
-  --muted: #c6b9ae;
-  --line: #504840;
-  --hover: #39322d;
-  --link: #d2a280;
-  --focus: #d2a280;
-  --notice: #3e3027;
-  --action: #ccb499;
-  --action-text: #24211f;
+  --page: #191b1e;
+  --surface: #22252a;
+  --ink: #edf0f4;
+  --muted: #afb7c2;
+  --line: #3b4149;
+  --hover: #2a2f36;
+  --link: #9bbbe8;
+  --focus: #9bbbe8;
+  --notice: #253246;
+  --action: #9bbbe8;
+  --action-text: #182231;
 }
 @media (prefers-color-scheme: dark) {
   :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
-    --page: #24211f;
-    --surface: #2d2926;
-    --ink: #ebefee;
-    --muted: #c6b9ae;
-    --line: #504840;
-    --hover: #39322d;
-    --link: #d2a280;
-    --focus: #d2a280;
-    --notice: #3e3027;
-    --action: #ccb499;
-    --action-text: #24211f;
+    --page: #191b1e;
+    --surface: #22252a;
+    --ink: #edf0f4;
+    --muted: #afb7c2;
+    --line: #3b4149;
+    --hover: #2a2f36;
+    --link: #9bbbe8;
+    --focus: #9bbbe8;
+    --notice: #253246;
+    --action: #9bbbe8;
+    --action-text: #182231;
   }
 }
 * {
@@ -125,7 +125,7 @@ h2 {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  min-height: 88px;
+  min-height: 72px;
 }
 .brand {
   display: flex;
@@ -156,7 +156,7 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem;
-  padding-block: 0.65rem;
+  padding-block: 0.3rem;
 }
 .school-navigation a {
   display: inline-flex;
@@ -312,14 +312,14 @@ h2 {
 }
 .main-content {
   min-height: 55vh;
-  padding-block: 3.5rem 6rem;
+  padding-block: 2rem 4rem;
 }
 .page-heading,
 .course-heading {
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.5rem;
 }
 .page-kicker {
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.5rem;
   color: var(--link);
   font-size: 0.75rem;
   font-weight: 700;
@@ -329,14 +329,17 @@ h2 {
 .course-status .retired-label { padding: 0.3rem 0.65rem; }
 .course-heading h1,
 .school-heading h1 {
-  max-width: 20ch;
-  font-size: clamp(2.8rem, 1rem + 5vw, 6rem);
+  max-width: 30ch;
+  margin-bottom: 0;
+  font-size: clamp(1.85rem, 1.4rem + 1.5vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
 }
 .breadcrumbs {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.25rem;
   color: var(--muted);
   font-size: 0.8rem;
 }
@@ -365,7 +368,7 @@ h2 {
 }
 .search-box input {
   width: 100%;
-  min-height: 68px;
+  min-height: 56px;
   padding: 0.8rem 1.2rem 0.8rem 3.4rem;
   border: 1px solid var(--muted);
   border-radius: 0.65rem;
@@ -454,7 +457,7 @@ h2 {
   color: var(--muted);
 }
 .professor-heading {
-  margin: 3rem 0 1rem;
+  margin: 2rem 0 1rem;
   color: var(--link);
   font-size: 0.85rem;
 }
@@ -674,7 +677,7 @@ dialog::backdrop {
     width: calc(100% - 2rem);
   }
   .header-inner {
-    min-height: 76px;
+    min-height: 72px;
   }
   .brand {
     font-size: 0.95rem;
@@ -688,16 +691,10 @@ dialog::backdrop {
   }
   .page-heading,
   .course-heading {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
   }
   .course-main {
     grid-template-columns: minmax(4.5rem, 15%) minmax(0, 1fr);
-  }
-  .course-heading h1,
-  .school-heading h1 {
-    font-size: clamp(2rem, 1.1rem + 4vw, 3.5rem);
-    line-height: 1.08;
-    letter-spacing: -0.035em;
   }
 }
 @media (max-width: 600px) {
