@@ -79,8 +79,8 @@ function preview(title, subtitle) {
         height: "100%",
         display: "flex",
         position: "relative",
-        background: "#faf8f4",
-        color: "#4f8195",
+        background: "#f8f9fa",
+        color: "#24272c",
         fontFamily: "Geist",
       },
     },
@@ -113,7 +113,7 @@ function preview(title, subtitle) {
           gap: 15,
         },
       },
-      h("div", { style: { width: 1048, height: 2, background: "#a51623" } }),
+      h("div", { style: { width: 1048, height: 2, background: "#507bb8" } }),
       h(
         "div",
         {
@@ -136,7 +136,7 @@ function preview(title, subtitle) {
               style: {
                 display: "flex",
                 fontSize: 29,
-                color: "#3e6c80",
+                color: "#365e9a",
                 lineHeight: 1.25,
                 maxHeight: 75,
                 overflow: "hidden",
@@ -155,7 +155,7 @@ function preview(title, subtitle) {
           bottom: 62,
           left: 76,
           fontSize: 22,
-          color: "#606771",
+          color: "#626a74",
         },
       },
       "rgdan.github.io/examenes-anteriores-itcr",
