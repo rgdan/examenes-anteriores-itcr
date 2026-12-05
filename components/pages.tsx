@@ -15,6 +15,7 @@ import { PrivacyContent } from "./privacy-content";
 
 export function HomePage({ locale }: { locale: Locale }) {
   const catalog = getCatalog();
+  const t = strings(locale);
   return (
     <SiteShell
       home
@@ -22,6 +23,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       alternatePath={`/${locale === "es" ? "en" : "es"}/`}
     >
       <h1 className="sr-only">Exámenes anteriores ITCR</h1>
+      <p className="home-intro">{t.homeIntro}</p>
       <CourseDirectory courses={catalog.courses} locale={locale} />
     </SiteShell>
   );
