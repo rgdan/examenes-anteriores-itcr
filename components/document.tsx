@@ -21,14 +21,14 @@ export function Document({ children }: { children: ReactNode }) {
       className={archiveSans.variable}
     >
       <head>
-        <link rel="icon" type="image/svg+xml" href={href("/favicon-exam.svg")} />
+        <link rel="icon" type="image/svg+xml" href={href("/favicon-neo.svg")} />
         <meta
           name="color-scheme"
           content="light dark"
           suppressHydrationWarning
         />
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
-        <meta name="theme-color" content="#191b1e" />
+        <meta name="theme-color" content="#2349db" />
       </head>
       <body>
         <a className="skip-link" href="#main">

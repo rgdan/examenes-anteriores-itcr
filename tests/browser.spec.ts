@@ -23,9 +23,9 @@ test("pre-rendered browsing, normalized search, real PDFs and metadata", async (
   page.on("request", (request) => requests.push(request.url()));
   await page.goto(`${base}/`);
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
-    "href", `${base}/favicon-exam.svg`,
+    "href", `${base}/favicon-neo.svg`,
   );
-  expect((await request.get(`${base}/favicon-exam.svg`)).status()).toBe(200);
+  expect((await request.get(`${base}/favicon-neo.svg`)).status()).toBe(200);
   await expect(page.locator(".brand")).toContainText("Exámenes anteriores");
   await expect(page.locator(".brand img")).toHaveCount(0);
   await expect(page.locator(".course-row")).toHaveCount(catalog.courses.length);
@@ -81,19 +81,19 @@ test("appearance persists with Spanish-only settings", async ({
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(25, 27, 30)",
+    "rgb(36, 38, 44)",
   );
   await page.reload();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(25, 27, 30)",
+    "rgb(36, 38, 44)",
   );
   await page.locator(".settings-menu summary").click();
   await page.getByRole("radio", { name: "Sistema", exact: true }).check();
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(25, 27, 30)",
+    "rgb(36, 38, 44)",
   );
   expect(
     await page.evaluate(() =>
@@ -103,7 +103,7 @@ test("appearance persists with Spanish-only settings", async ({
   await page.getByRole("radio", { name: "Claro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(248, 249, 250)",
+    "rgb(239, 239, 231)",
   );
 });
 
@@ -193,7 +193,7 @@ test("blocked storage preserves browsing and temporary appearance choices", asyn
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(25, 27, 30)",
+    "rgb(36, 38, 44)",
   );
   await expect(
     page
@@ -381,6 +381,7 @@ test("accessible themes, privacy, and representative screenshots", async ({
   ).toEqual([]);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ colorScheme: "dark" });
+  await page.locator(".exam-section[open] > summary").hover();
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   await page.screenshot({ path: "docs/v2-course-dark.png", animations: "disabled" });
   expect(await page.locator(".course-heading h1").evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeLessThanOrEqual(48);

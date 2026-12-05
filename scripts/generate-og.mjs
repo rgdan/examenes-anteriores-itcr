@@ -71,86 +71,78 @@ export function courseSubtitle(course) {
 
 export function preview(title, subtitle, type, code = "") {
   const canvas = {
-    width: "100%", height: "100%", display: "flex",
-    position: "relative", overflow: "hidden", fontFamily: "Archivo",
+    width: "100%", height: "100%", display: "flex", position: "relative",
+    overflow: "hidden", fontFamily: "Archivo", color: "#17191e",
   };
+  const ink = "#17191e";
   if (type === "site") {
-    return h("div", { style: { ...canvas, background: "#191b1e", color: "#f8f9fa" } },
+    return h("div", { style: { ...canvas, background: "#2349db" } },
       h("div", { style: {
-        position: "absolute", top: 54, left: 64,
-        fontSize: 34, fontWeight: 700, color: "#9bbbe8", letterSpacing: "-0.04em",
-      } }, "ITCR"),
+        position: "absolute", left: 54, top: 48, padding: "10px 18px",
+        background: "#dce65a", border: `4px solid ${ink}`,
+        boxShadow: `6px 6px 0 ${ink}`, fontSize: 24, fontWeight: 700,
+      } }, "ITCR · REPOSITORIO PÚBLICO"),
       h("div", { style: {
-        display: "flex", flexDirection: "column", position: "absolute",
-        top: 168, left: 64, fontSize: 98, fontWeight: 700,
-        lineHeight: 1.02, letterSpacing: "-0.05em",
+        display: "flex", flexDirection: "column", position: "absolute", left: 54, top: 157,
+        color: "#fffefa", fontSize: 100, fontWeight: 700, lineHeight: 1.02,
+        letterSpacing: "-0.05em",
       } }, ...title.split(" ").map((line, index) => h("div", { key: index }, line))),
       h("div", { style: {
-        position: "absolute", left: 64, bottom: 64,
-        fontSize: 29, color: "#aeb5be",
-      } }, subtitle),
+        position: "absolute", left: 54, bottom: 65, padding: "12px 18px",
+        background: "#fffefa", border: `4px solid ${ink}`,
+        boxShadow: `6px 6px 0 ${ink}`, fontSize: 28, fontWeight: 700,
+      } }, "PDF · Acceso público"),
       h("div", { style: {
-        position: "absolute", left: 831, top: 80, width: 435, height: 640,
-        background: "#365e9a", transform: "rotate(13deg)",
-      } }),
-      h("div", { style: {
-        position: "absolute", left: 793, top: 100, width: 435, height: 610,
-        background: "#c8d7eb", transform: "rotate(3deg)",
-      } }),
-      h("div", { style: {
-        display: "flex", flexDirection: "column", position: "absolute",
-        left: 790, top: 108, width: 435, height: 610, padding: 44,
-        background: "#f8f9fa", color: "#365e9a", transform: "rotate(-9deg)",
+        display: "flex", flexDirection: "column", position: "absolute", left: 820, top: 112,
+        width: 312, height: 398, padding: 30, background: "#fffefa",
+        border: `4px solid ${ink}`, boxShadow: `14px 14px 0 ${ink}`, transform: "rotate(5deg)",
       } },
-        h("div", { style: { fontSize: 76, fontWeight: 700, letterSpacing: "-0.05em" } }, "Examen"),
-        h("div", { style: { height: 2, background: "#9eacc0", marginTop: 24, marginBottom: 40 } }),
-        ...[290, 238, 278, 185].map((width, index) => h("div", { key: index, style: {
-          width, height: 6, marginBottom: 24, background: "#b8c2d0",
+        h("div", { style: { fontSize: 44, fontWeight: 700 } }, "EXAMEN"),
+        h("div", { style: { height: 4, background: ink, marginTop: 22, marginBottom: 30 } }),
+        ...[215, 180, 225, 150].map((width, index) => h("div", { key: index, style: {
+          width, height: 7, marginBottom: 24, background: ink,
         } })),
         h("div", { style: {
-          width: "100%", height: 124, marginTop: 20, border: "2px solid #9eacc0",
+          width: 108, height: 66, marginTop: 8, background: "#dce65a", border: `4px solid ${ink}`,
         } }),
       ),
     );
   }
 
   const { fontSize, lines } = fitTitle(title);
-  return h("div", { style: { ...canvas, background: "#365e9a", color: "#24272c" } },
+  return h("div", { style: { ...canvas, background: "#efefe7" } },
     h("div", { style: {
-      position: "absolute", left: 42, top: 42, width: 1144, height: 566,
-      background: "#9bbbe8", transform: "rotate(1.5deg)",
+      position: "absolute", left: 0, top: 0, width: "100%", height: 76,
+      background: "#2349db", borderBottom: `4px solid ${ink}`,
     } }),
     h("div", { style: {
-      display: "flex", position: "absolute", left: 28, top: 32, width: 1144, height: 566,
-      background: "#f8f9fa", transform: "rotate(-1.5deg)",
-    } },
-      h("div", { style: {
-        position: "absolute", left: 52, top: 32,
-        fontSize: 26, color: "#626a74",
-      } }, "Exámenes anteriores ITCR"),
-      code ? h("div", { style: {
-        position: "absolute", left: 52, top: 90,
-        fontSize: 64, fontWeight: 700, color: "#365e9a", letterSpacing: "-0.04em",
-      } }, code) : null,
-      h("div", { style: {
-        display: "flex", flexDirection: "column", position: "absolute",
-        left: 52, top: code ? 180 : 152, width: 1040,
-        fontSize, fontWeight: 700, lineHeight: 1.06, letterSpacing: "-0.04em",
-      } }, ...lines.map((line, index) => h("div", { key: index }, line))),
-      h("div", { style: {
-        position: "absolute", left: 52, bottom: 90, width: 1040,
-        height: 2, background: "#cfd5de",
-      } }),
-      h("div", { style: {
-        position: "absolute", left: 52, bottom: 34, width: 1040,
-        fontSize: 32, fontWeight: 700, color: "#365e9a",
-      } }, subtitle),
-      h("svg", { width: 80, height: 80, viewBox: "0 0 80 80",
-        style: { position: "absolute", right: 0, top: 0 } },
-        h("path", { d: "M0 0H80V80Z", fill: "#365e9a" }),
-        h("path", { d: "M0 0V80H80Z", fill: "#dbe5f2" }),
-      ),
-    ),
+      position: "absolute", left: 54, top: 20, color: "#fffefa", fontSize: 27, fontWeight: 700,
+    } }, "EXÁMENES ANTERIORES ITCR"),
+    h("div", { style: {
+      position: "absolute", left: 34, top: 98, width: 1128, height: 408,
+      background: "#fffefa", border: `4px solid ${ink}`, boxShadow: `10px 10px 0 ${ink}`,
+    } }),
+    code ? h("div", { style: {
+      position: "absolute", left: 54, top: 108, padding: "7px 16px", background: "#dce65a",
+      border: `3px solid ${ink}`, boxShadow: `5px 5px 0 ${ink}`,
+      fontSize: 30, fontWeight: 700,
+    } }, code) : null,
+    h("div", { style: {
+      display: "flex", flexDirection: "column", position: "absolute", left: 54,
+      top: code ? 187 : 142, width: 1048, fontSize, fontWeight: 700,
+      lineHeight: 1.06, letterSpacing: "-0.04em",
+    } }, ...lines.map((line, index) => h("div", { key: index }, line))),
+    h("div", { style: {
+      position: "absolute", left: 54, bottom: 104, width: 1092, height: 4, background: ink,
+    } }),
+    h("div", { style: {
+      position: "absolute", left: 54, bottom: 42, fontSize: 30, fontWeight: 700,
+    } }, subtitle),
+    h("div", { style: {
+      position: "absolute", right: 54, bottom: 35, padding: "8px 14px",
+      background: "#dce65a", border: `4px solid ${ink}`, boxShadow: `5px 5px 0 ${ink}`,
+      fontSize: 22, fontWeight: 700,
+    } }, type === "course" ? "Materia" : "Escuela"),
   );
 }
 
