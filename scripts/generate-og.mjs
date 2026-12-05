@@ -155,7 +155,7 @@ async function generate() {
   const entries = [["site.png", "Exámenes anteriores", "Repositorio público", "site"]];
   for (const school of catalog.schools)
     entries.push([
-      `school-${school.slug}.png`, school.name, "Repositorio público", "school", "Escuela",
+      `school-${school.slug}.png`, school.name, "", "school",
     ]);
   for (const course of catalog.courses)
     entries.push([

@@ -30,8 +30,6 @@
   --link: #b0beff;
   --focus: #b0beff;
   --notice: #3b435c;
-  --action: #2349db;
-  --action-text: #ffffff;
   --shadow: #08090b;
 }
 @media (prefers-color-scheme: dark) {
@@ -45,8 +43,6 @@
     --link: #b0beff;
     --focus: #b0beff;
     --notice: #3b435c;
-    --action: #2349db;
-    --action-text: #ffffff;
     --shadow: #08090b;
   }
 }
@@ -538,9 +534,6 @@ h2 {
   padding: 1.5rem 0;
   color: var(--muted);
 }
-.course-exams [hidden] {
-  display: none;
-}
 .exam-filter-disclosure {
   position: relative;
   float: right;
@@ -708,7 +701,6 @@ h2 {
 .doc-link.primary {
   color: var(--action-text);
   background: var(--action);
-  border-color: var(--line);
 }
 .doc-link:hover,
 .utility-button:hover {
@@ -739,8 +731,8 @@ dialog {
   border-radius: 0;
   color: var(--ink);
   background: var(--surface);
+  box-shadow: 7px 7px 0 var(--shadow);
 }
-dialog { box-shadow: 7px 7px 0 var(--shadow); }
 dialog::backdrop {
   background: rgb(0 0 0 / 0.65);
 }
