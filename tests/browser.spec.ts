@@ -72,12 +72,12 @@ test("appearance persists and language changes preserve the current course", asy
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(36, 33, 31)",
+    "rgb(25, 27, 30)",
   );
   await page.reload();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(36, 33, 31)",
+    "rgb(25, 27, 30)",
   );
   await page.locator(".settings-menu summary").click();
   await page.getByRole("link", { name: "English", exact: true }).click();
@@ -85,14 +85,14 @@ test("appearance persists and language changes preserve the current course", asy
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(36, 33, 31)",
+    "rgb(25, 27, 30)",
   );
   await page.locator(".settings-menu summary").click();
   await page.getByRole("radio", { name: "System", exact: true }).check();
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(36, 33, 31)",
+    "rgb(25, 27, 30)",
   );
   expect(
     await page.evaluate(() =>
@@ -102,7 +102,7 @@ test("appearance persists and language changes preserve the current course", asy
   await page.getByRole("radio", { name: "Light", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(246, 244, 239)",
+    "rgb(248, 249, 250)",
   );
 });
 
@@ -121,7 +121,7 @@ test("blocked storage preserves browsing and temporary appearance choices", asyn
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(36, 33, 31)",
+    "rgb(25, 27, 30)",
   );
   await expect(
     page
@@ -305,6 +305,12 @@ test("accessible themes, privacy, and representative screenshots", async ({
   await page.emulateMedia({ colorScheme: "dark" });
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   await page.screenshot({ path: "docs/v2-course-dark.png", animations: "disabled" });
+  expect(await page.locator(".course-heading h1").evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeLessThanOrEqual(48);
+  await page.goto(`${base}/es/fisica/`);
+  expect(await page.locator(".school-heading h1").evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeLessThanOrEqual(48);
+  await expect(page.locator(".course-row").first()).toBeInViewport({ ratio: 1 });
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  await page.screenshot({ path: "docs/v2-school-dark.png", animations: "disabled" });
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto(`${base}/es/privacidad/`);
   await expect(
