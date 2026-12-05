@@ -177,6 +177,24 @@ h2 {
   color: var(--ink);
   border-bottom-color: var(--accent);
 }
+.school-navigation > a:first-child {
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  color: var(--link);
+  background: var(--surface);
+}
+.school-navigation > a:first-child[aria-current] { border-color: var(--accent); }
+.school-navigation > a:first-child:hover {
+  background: var(--hover);
+  border-color: var(--link);
+}
+.school-navigation-label {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 1rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
 .school-picker { display: none; }
 .school-picker > button {
   anchor-name: --school-switcher;
@@ -192,8 +210,11 @@ h2 {
   text-align: start;
   font-size: 0.85rem;
 }
-.school-picker > button > span:first-child { color: var(--muted); }
-.school-picker > button > strong { margin-inline-start: auto; }
+.school-picker > button > span:first-child {
+  flex: 1;
+  color: var(--link);
+  font-weight: 650;
+}
 .school-picker [popover] {
   display: grid;
   padding: 0.4rem;
@@ -313,6 +334,12 @@ h2 {
 .main-content {
   min-height: 55vh;
   padding-block: 2rem 4rem;
+}
+.home-intro {
+  max-width: 68ch;
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  line-height: 1.6;
 }
 .page-heading,
 .course-heading {

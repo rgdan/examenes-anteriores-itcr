@@ -4,6 +4,10 @@ import type { ExamGroup } from "./domain.mjs";
 const es = {
   name: "Exámenes anteriores",
   home: "Todas las materias",
+  browseAll: "Ver todas las materias",
+  chooseSchool: "Elegir escuela",
+  changeSchool: "Cambiar escuela",
+  homeIntro: "Exámenes anteriores del TEC, organizados por escuela y materia. Busca por nombre o código y abre los enunciados y soluciones disponibles en PDF.",
   schools: "Escuelas",
   privacy: "Privacidad",
   settings: "Ajustes",
@@ -40,6 +44,10 @@ const es = {
 const en: typeof es = {
   name: "Past exams",
   home: "All courses",
+  browseAll: "View all courses",
+  chooseSchool: "Choose a school",
+  changeSchool: "Change school",
+  homeIntro: "Past TEC exams, organized by school and course. Search by name or code to open available question papers and solutions as PDFs.",
   schools: "Schools",
   privacy: "Privacy",
   settings: "Settings",
