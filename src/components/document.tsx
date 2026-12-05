@@ -5,7 +5,7 @@ import { href } from "../lib/paths";
 import "../app/globals.css";
 
 const archiveSans = localFont({
-  src: "../assets/fonts/archive-sans-400_900-normal.woff2",
+  src: "../../assets/fonts/archive-sans-400_900-normal.woff2",
   weight: "400 900",
   display: "swap",
   variable: "--font-archive",

@@ -15,7 +15,7 @@ let catalog: Catalog | undefined;
 
 function getPayload(): Payload {
   return (payload ??= JSON.parse(
-    readFileSync(join(process.cwd(), "index.json"), "utf8"),
+    readFileSync(join(process.cwd(), ".generated/index.json"), "utf8"),
   ) as Payload);
 }
 

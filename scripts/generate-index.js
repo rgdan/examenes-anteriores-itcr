@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * @file Node CLI that scans exams/, validates paths and filenames, and writes index.json.
+ * @file Node CLI that scans exams/, validates paths and filenames, and writes .generated/index.json.
  */
 
 /**
@@ -70,7 +70,7 @@ const path = require("node:path");
 const REPO_ROOT = path.resolve(__dirname, "..");
 const EXAMS_DIR = path.join(REPO_ROOT, "exams");
 const EXAMS_BASE_URL = "exams";
-const OUTPUT_FILE = path.join(REPO_ROOT, "index.json");
+const OUTPUT_FILE = path.join(REPO_ROOT, ".generated/index.json");
 
 const SUBJECT_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 const SCHOOL_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
@@ -540,7 +540,7 @@ function validateAndBuildItem(absoluteFilePath) {
 }
 
 /**
- * Scans exams/, validates all PDFs, sorts items, collects metadata, and writes index.json.
+ * Scans exams/, validates all PDFs, sorts items, collects metadata, and writes .generated/index.json.
  *
  * @returns {number} Total number of indexed PDFs
  */
@@ -576,9 +576,10 @@ function generateIndex() {
     items
   };
 
+  fs.mkdirSync(path.dirname(OUTPUT_FILE), { recursive: true });
   fs.writeFileSync(OUTPUT_FILE, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
   return items.length;
 }
 
 const total = generateIndex();
-console.log(`Generated index.json with ${total} PDF file(s).`);
+console.log(`Generated .generated/index.json with ${total} PDF file(s).`);

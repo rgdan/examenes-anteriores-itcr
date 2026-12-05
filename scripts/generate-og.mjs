@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import React from "react";
 import { ImageResponse } from "next/og.js";
-import { buildCatalog } from "../lib/domain.mjs";
+import { buildCatalog } from "../src/lib/domain.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const output = path.join(root, "public/og");
@@ -149,7 +149,7 @@ export function preview(title, subtitle, type, code = "") {
 
 async function generate() {
   const payload = JSON.parse(
-    await readFile(path.join(root, "index.json"), "utf8"),
+    await readFile(path.join(root, ".generated/index.json"), "utf8"),
   );
   const catalog = buildCatalog(payload);
   const entries = [["site.png", "Exámenes anteriores", "Repositorio público", "site"]];
