@@ -11,10 +11,21 @@ export function ExamFilter({
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  const disclosure = useRef<HTMLDetailsElement>(null);
   const id = useId();
+  const [selected, setSelected] = useState("");
   const [ready, setReady] = useState(false);
   const [count, setCount] = useState<number | null>(null);
-  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    const mobile = matchMedia("(max-width: 600px)");
+    const sync = () => {
+      if (disclosure.current) disclosure.current.open = !mobile.matches;
+    };
+    sync();
+    setReady(true);
+    mobile.addEventListener("change", sync);
+    return () => mobile.removeEventListener("change", sync);
+  }, []);
 
   function filter(partial: string) {
     if (!root.current) return;
@@ -35,19 +46,23 @@ export function ExamFilter({
     for (const professor of root.current.querySelectorAll<HTMLElement>(".professor-section"))
       professor.hidden = !professor.querySelector(".exam-row:not([hidden])");
     setCount(matched);
+    setSelected(partial);
   }
 
   return (
     <div className="course-exams" ref={root}>
-      <div className="exam-filter" hidden={!ready}>
-        <label htmlFor={id}>{labels.showExams}</label>
-        <select id={id} defaultValue="" onChange={(event) => filter(event.target.value)}>
-          <option value="">{labels.allExams}</option>
-          {partials.map(({ value, label }) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </select>
-      </div>
+      <details className="exam-filter-disclosure" ref={disclosure} hidden={!ready}>
+        <summary>Filtrar{selected && ` · ${partials.find(({ value }) => value === selected)?.label}`}</summary>
+        <div className="exam-filter">
+          <label htmlFor={id}>{labels.showExams}</label>
+          <select id={id} defaultValue="" onChange={(event) => filter(event.target.value)}>
+            <option value="">{labels.allExams}</option>
+            {partials.map(({ value, label }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+        </div>
+      </details>
       <p className="sr-only" role="status">
         {count !== null && `${count} ${count === 1 ? labels.exam : labels.exams}`}
       </p>

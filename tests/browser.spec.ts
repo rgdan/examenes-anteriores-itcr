@@ -115,6 +115,10 @@ test("parcial filtering spans years, updates counts, and restores the full archi
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto(`${base}/es/${subject.school}/${subject.slug}/`);
   const filter = page.getByLabel("Mostrar", { exact: true });
+  const disclosure = page.locator(".exam-filter-disclosure > summary");
+  await expect(filter).toBeHidden();
+  await disclosure.focus();
+  await page.keyboard.press("Enter");
   await expect(filter).toBeVisible();
   const narrowFilter = (await filter.boundingBox())!;
   expect(narrowFilter.height).toBeGreaterThanOrEqual(44);
@@ -141,6 +145,11 @@ test("parcial filtering spans years, updates counts, and restores the full archi
     );
     await expect(filter).toBeFocused();
   }
+  await expect(disclosure).toContainText("Suficiencia");
+  await disclosure.click();
+  await expect(filter).toBeHidden();
+  await expect(page.locator(".exam-row:visible")).toHaveCount(subject.exams.filter((exam) => exam.parcial === "S").length);
+  await disclosure.click();
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   await filter.selectOption("");
   await expect(page.locator(".exam-row:not([hidden])")).toHaveCount(subject.exams.length);
@@ -148,6 +157,8 @@ test("parcial filtering spans years, updates counts, and restores the full archi
   await expect(page.locator(".exam-section[open]")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(filter).toBeVisible();
+  await expect(disclosure).toBeHidden();
   const compactFilter = (await filter.boundingBox())!;
   expect(compactFilter.width).toBeLessThan(240);
   expect(compactFilter.height).toBeLessThan(44);
