@@ -2,13 +2,13 @@
 
 ## Purpose and architecture
 
-This independent, bilingual static site helps students browse past ITCR exams. It is not an official service and is not affiliated with TEC. Contact the project at [@eeepycar on Telegram](https://t.me/eeepycar). It is built with Next.js static export, React, TypeScript, and CSS, then hosted on GitHub Pages. The build prepares course pages and Open Graph images from the local `exams/` archive; requests are served as static files, with no request-time rendering or application server.
+This independent, Spanish-language static site helps students browse past ITCR exams. It is not an official service and is not affiliated with TEC. Contact the project at [@eeepycar on Telegram](https://t.me/eeepycar). It is built with Next.js static export, React, TypeScript, and CSS, then hosted on GitHub Pages. The build prepares course pages and Open Graph images from the local `exams/` archive; requests are served as static files, with no request-time rendering or application server.
 
 | Location | Responsibility |
 | --- | --- |
-| `app/` | Spanish and English routes and metadata |
+| `app/` | Spanish routes and metadata |
 | `components/` | Shared page layouts, course/exam browsing, navigation, and browser controls |
-| `lib/` | Archive catalog parsing, grouping, route helpers, and translations |
+| `lib/` | Archive catalog parsing, grouping, route helpers, and labels |
 | `scripts/` | Archive preparation, index and Open Graph generation, preview, and exported-artifact checks |
 | `tests/` | Node tests and browser interaction checks |
 | `next.config.ts` | Static export and GitHub Pages base path |
@@ -29,7 +29,7 @@ The local app is available at `http://localhost:3000/examenes-anteriores-itcr/es
 ## Change conventions
 
 - Make the smallest complete change. Read the affected flow and its callers before editing; keep routes, generated pages, metadata, and checks consistent.
-- Preserve the repository's semantic HTML and authored CSS. Use existing helpers and components. Keep student-facing text localized in `lib/i18n.ts`.
+- Preserve the repository's semantic HTML and authored CSS. Use existing helpers and components. Keep shared student-facing labels in `lib/labels.ts`.
 - Use native links for navigation and buttons for actions. Preserve keyboard use, visible focus, contrast, responsive layouts, and reduced-motion preferences.
 - Validate archive filenames and metadata at the build boundary. Preserve direct PDF links and their preview fallback.
 - Keep `exams/`, generated `index.json`, local archive metadata, and temporary browser artifacts out of commits. Do not replace a user's local archive.
@@ -37,7 +37,7 @@ The local app is available at `http://localhost:3000/examenes-anteriores-itcr/es
 
 ## Data and navigation contracts
 
-- Public routes use `/es/<school>/<subject>/` and `/en/<school>/<subject>/`; preserve the `/examenes-anteriores-itcr` GitHub Pages base path and links that work when opened directly. The header shows the project name as text. Phones use a native school popover with direct links; its button works without scripts and older browsers retain inline links. All exam years start collapsed.
+- Public routes use `/es/<school>/<subject>/`; preserve the `/examenes-anteriores-itcr` GitHub Pages base path and links that work when opened directly. The header shows the project name as text. Phones use a native school popover with direct links; its button works without scripts and older browsers retain inline links. All exam years start collapsed.
 - Archive names use positive partial numbers without leading zeroes. Summer exams use `verano/`. Enunciado and solution files use `_E` and `_S` and share the same exam identity; preserve variants and variations when changing grouping.
 
 ## Skills and project guidance
