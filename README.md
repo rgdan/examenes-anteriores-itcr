@@ -1,6 +1,8 @@
-![Exámenes Anteriores ITCR](docs/tittle.jpg)
+# Exámenes Anteriores ITCR
 
 Repositorio público para acceder y navegar exámenes anteriores en PDF. La página web estática se genera a partir de los archivos y metadatos alojados en el repositorio de archivos separado.
+
+Este proyecto es independiente y no está asociado con el TEC.
 
 ---
 
@@ -54,18 +56,25 @@ flowchart TD
         repositorio[("Repositorio de Archivos de Exámenes")]:::cicd
         gh_actions["GitHub Actions"]:::cicd
         generador_indice["Generador de Índice de Exámenes"]:::cicd
+        compilacion["Compilación con Next.js"]:::cicd
     end
 
     %% Flujos
     estudiante -->|Renombra exámenes con| renombrador
     renombrador -->|Renombra y organiza archivos de| repositorio
-    repositorio -->|Cada cambio activa| gh_actions
+    repositorio -->|Archivos y metadatos| gh_actions
     gh_actions -->|Ejecuta| generador_indice
-    generador_indice -->|Genera index.json para| app_web
-    gh_actions -->|Construye y publica| renombrador
-    gh_actions -->|Construye y publica en GitHub Pages| app_web
+    generador_indice -->|Genera .generated/index.json para| compilacion
+    compilacion -->|Genera HTML e imágenes Open Graph| gh_actions
+    gh_actions -->|Publica en GitHub Pages| app_web
     estudiante -->|Consulta exámenes anteriores en| app_web
 ```
+
+---
+
+## Contacto
+
+Para consultas, puede contactar a [@eeepycar en Telegram](https://t.me/eeepycar).
 
 ---
 

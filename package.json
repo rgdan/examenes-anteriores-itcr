@@ -1,0 +1,30 @@
+{
+  "name": "examenes-anteriores-itcr",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "prepare:archive": "node scripts/prepare-assets.mjs",
+    "predev": "npm run prepare:archive && node scripts/generate-og.mjs",
+    "dev": "next dev --hostname 0.0.0.0",
+    "prebuild": "npm run prepare:archive && node scripts/generate-og.mjs",
+    "build": "next build",
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "verify": "node scripts/verify-export.mjs",
+    "preview": "node scripts/preview.mjs",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3"
+  }
+}
