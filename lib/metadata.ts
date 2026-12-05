@@ -36,6 +36,5 @@ export function pageMetadata(
       description: text,
       images: [absolute(`/og/${image}`)],
     },
-    icons: { icon: absolute("/favicon.svg") },
   };
 }

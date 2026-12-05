@@ -22,6 +22,10 @@ test("pre-rendered browsing, normalized search, real PDFs and metadata", async (
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("request", (request) => requests.push(request.url()));
   await page.goto(`${base}/es/`);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    "href", `${base}/favicon-exam.svg`,
+  );
+  expect((await request.get(`${base}/favicon-exam.svg`)).status()).toBe(200);
   await expect(page.locator(".brand")).toContainText("Exámenes anteriores");
   await expect(page.locator(".brand img")).toHaveCount(0);
   await expect(page.locator(".course-row")).toHaveCount(catalog.courses.length);

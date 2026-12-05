@@ -11,6 +11,10 @@ function checkPage(route, image, title) {
   const html = readFileSync(path.join("out", route, "index.html"), "utf8");
   assert.ok(html.includes('lang="es"'), `${route}: document language`);
   assert.ok(
+    html.includes('href="/examenes-anteriores-itcr/favicon-exam.svg"'),
+    `${route}: current local favicon`,
+  );
+  assert.ok(
     html.includes('property="og:image"'),
     `${route}: OG metadata in initial HTML`,
   );
