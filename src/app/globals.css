@@ -417,12 +417,45 @@ h2 {
   gap: 0.5rem 1rem;
   margin: 1rem 0 0;
 }
-.course-status a {
+.successor-link {
   display: inline-flex;
   align-items: center;
+  gap: 1rem;
   min-height: 44px;
   max-width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 2px solid var(--line);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--shadow);
+  text-decoration: none;
   overflow-wrap: anywhere;
+}
+.successor-link:hover {
+  background: var(--hover);
+}
+.successor-link > span:first-child {
+  min-width: 0;
+}
+.successor-label {
+  display: block;
+  color: var(--link);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.successor-code {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 700;
+}
+.successor-arrow {
+  flex: none;
+  color: var(--link);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
 }
 .course-status .retired-label {
   padding: 0.3rem 0.65rem;

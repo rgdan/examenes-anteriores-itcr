@@ -436,8 +436,18 @@ test("discontinued courses keep their exams and link to the current materia", as
       await expect(page.locator(".course-status")).toContainText("Materia descontinuada");
       await expect(page.locator(".exam-row")).toHaveCount(course.exams.length);
       const link = page.locator(".course-status a");
-      await expect(link).toHaveText(`Materia vigente: ${successor.name} · ${successor.code}`);
+      await expect(link).toHaveAccessibleName(`Materia vigente ${successor.name} ${successor.code}`);
+      await expect(link.locator("strong")).toHaveText(successor.name);
+      await expect(link.locator(".successor-code")).toHaveText(successor.code);
+      const target = (await link.boundingBox())!;
+      expect(target.height).toBeGreaterThanOrEqual(44);
+      if (width === 320) {
+        await page.addStyleTag({ content: "html { font-size: 150%; }" });
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await link.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+      await link.focus();
+      await expect(link).toBeFocused();
       await link.click();
       await expect(page).toHaveURL(`${base}/${successor.school}/${successor.slug}/`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(successor.name);
