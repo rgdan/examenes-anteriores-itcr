@@ -116,6 +116,8 @@ test("parcial filtering spans years, updates counts, and restores the full archi
   await page.goto(`${base}/es/${subject.school}/${subject.slug}/`);
   const filter = page.getByLabel("Mostrar", { exact: true });
   await expect(filter).toBeVisible();
+  const narrowFilter = (await filter.boundingBox())!;
+  expect(narrowFilter.height).toBeGreaterThanOrEqual(44);
   await filter.focus();
   const partials = [...new Set(subject.exams.map((exam) => exam.parcial))]
     .sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
@@ -139,12 +141,16 @@ test("parcial filtering spans years, updates counts, and restores the full archi
     );
     await expect(filter).toBeFocused();
   }
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   await filter.selectOption("");
   await expect(page.locator(".exam-row:not([hidden])")).toHaveCount(subject.exams.length);
   await expect(page.locator(".exam-section[hidden], .exam-period[hidden], .professor-section[hidden]")).toHaveCount(0);
   await expect(page.locator(".exam-section[open]")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const compactFilter = (await filter.boundingBox())!;
+  expect(compactFilter.width).toBeLessThan(240);
+  expect(compactFilter.height).toBeLessThan(44);
 });
 
 test("blocked storage preserves browsing and temporary appearance choices", async ({
