@@ -21,7 +21,7 @@ export function Document({ children }: { children: ReactNode }) {
       className={archiveSans.variable}
     >
       <head>
-        <link rel="icon" type="image/svg+xml" href={href("/favicon-neo.svg")} />
+        <link rel="icon" type="image/svg+xml" href={href("/favicon.svg")} />
         <meta
           name="color-scheme"
           content="light dark"

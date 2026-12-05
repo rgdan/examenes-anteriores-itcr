@@ -28,7 +28,7 @@ for (const kind of ["file", "directory", "cycle", "root"]) {
       writeFileSync(path.join(root, "outside/private.txt"), "private marker");
       mkdirSync(path.join(root, "assets"));
       mkdirSync(path.join(root, ".generated"));
-      writeFileSync(path.join(root, "assets/favicon-neo.svg"), "icon");
+      writeFileSync(path.join(root, "assets/favicon.svg"), "icon");
       writeFileSync(path.join(root, ".generated/index.json"), "previous index");
       if (kind === "root") {
         symlinkSync("outside", path.join(root, "exams"));

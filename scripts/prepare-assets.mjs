@@ -35,8 +35,8 @@ for (const item of items) {
 }
 mkdirSync(publicDir, { recursive: true });
 copyFileSync(
-  path.join(root, "assets/favicon-neo.svg"),
-  path.join(publicDir, "favicon-neo.svg"),
+  path.join(root, "assets/favicon.svg"),
+  path.join(publicDir, "favicon.svg"),
 );
 mkdirSync(path.join(publicDir, "fonts"), { recursive: true });
 copyFileSync(

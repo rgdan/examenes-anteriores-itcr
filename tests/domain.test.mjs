@@ -166,7 +166,7 @@ test("asset preparation copies only indexed PDFs", async () => {
         new URL(`../scripts/${script}`, import.meta.url),
         path.join(root, "scripts", script),
       );
-    writeFileSync(path.join(root, "assets/favicon-neo.svg"), "icon");
+    writeFileSync(path.join(root, "assets/favicon.svg"), "icon");
     writeFileSync(
       path.join(root, "exams/mate/calculo/P1_IS_2025_E.pdf"),
       "pdf",
@@ -181,7 +181,7 @@ test("asset preparation copies only indexed PDFs", async () => {
     assert.ok(
       existsSync(path.join(root, "public/exams/mate/calculo/P1_IS_2025_E.pdf")),
     );
-    assert.ok(existsSync(path.join(root, "public/favicon-neo.svg")));
+    assert.ok(existsSync(path.join(root, "public/favicon.svg")));
     assert.ok(existsSync(path.join(root, "public/fonts/OFL.txt")));
     assert.equal(
       existsSync(path.join(root, "public/exams/mate/calculo/notes.txt")),
