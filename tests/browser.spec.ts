@@ -300,6 +300,11 @@ test("phone navigation, settings and exam actions fit touch layouts and larger t
       const panel = await page.locator(".settings-panel").boundingBox();
       expect(panel!.x).toBeGreaterThanOrEqual(0);
       expect(panel!.x + panel!.width).toBeLessThanOrEqual(width);
+      await page.addStyleTag({ content: "html { font-size: 150%; }" });
+      expect(await page.locator(".theme-options span").evaluateAll((segments) =>
+        segments.every((segment) => segment.scrollWidth <= segment.clientWidth),
+      )).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.goto(courseUrl);
       await expect(page.locator(".exam-section[open]")).toHaveCount(0);
       await page.locator(".exam-section").filter({ has: page.locator(".doc-link.primary") }).first().locator("summary").tap();
