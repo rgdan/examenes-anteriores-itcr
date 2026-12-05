@@ -112,8 +112,7 @@ function CourseExams({ course }: { course: Course }) {
   );
 }
 
-export function RoutedPage({ segments = [] }: { segments?: string[] }) {
-  if (!segments.length) return <HomePage />;
+export function RoutedPage({ segments }: { segments: string[] }) {
   if (segments.length === 1 && segments[0] === "privacidad")
     return (
       <SiteShell>
