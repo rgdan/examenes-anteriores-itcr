@@ -1,34 +1,32 @@
 import type { Metadata } from "next";
-import { absolute, type Locale } from "./paths";
-import { strings } from "./i18n";
+import { absolute } from "./paths";
+import { labels } from "./labels";
 
 export function pageMetadata(
-  locale: Locale,
   path: string,
   title?: string,
   description?: string,
-  image = `site-${locale}.png`,
+  image = "site.png",
 ): Metadata {
-  const t = strings(locale);
-  const pageTitle = title ? `${title} | ${t.name} ITCR` : `${t.name} ITCR`;
-  const text = description || t.intro;
+  const pageTitle = title ? `${title} | ${labels.name} ITCR` : `${labels.name} ITCR`;
+  const text = description || labels.intro;
   return {
     title: pageTitle,
     description: text,
     alternates: { canonical: absolute(path) },
     openGraph: {
       type: "website",
-      siteName: `${t.name} ITCR`,
+      siteName: `${labels.name} ITCR`,
       title: pageTitle,
       description: text,
       url: absolute(path),
-      locale: locale === "es" ? "es_CR" : "en_US",
+      locale: "es_CR",
       images: [
         {
           url: absolute(`/og/${image}`),
           width: 1200,
           height: 630,
-          alt: title ? `${title} · ${t.name} ITCR` : `${t.name} ITCR`,
+          alt: title ? `${title} · ${labels.name} ITCR` : `${labels.name} ITCR`,
         },
       ],
     },

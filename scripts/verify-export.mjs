@@ -7,9 +7,9 @@ const payload = JSON.parse(readFileSync("index.json", "utf8"));
 assert.ok(payload.items.length > 0, "Archive must contain PDFs");
 const catalog = buildCatalog(payload);
 let checked = 0;
-function checkPage(route, locale, image, title) {
+function checkPage(route, image, title) {
   const html = readFileSync(path.join("out", route, "index.html"), "utf8");
-  assert.ok(html.includes(`lang="${locale}"`), `${route}: document language`);
+  assert.ok(html.includes('lang="es"'), `${route}: document language`);
   assert.ok(
     html.includes('property="og:image"'),
     `${route}: OG metadata in initial HTML`,
@@ -39,28 +39,21 @@ function checkPage(route, locale, image, title) {
   assert.equal(png.readUInt32BE(20), 630);
   checked++;
 }
-for (const locale of ["es", "en"]) {
-  checkPage(locale, locale, `site-${locale}.png`);
-  checkPage(
-    `${locale}/${locale === "es" ? "privacidad" : "privacy"}`,
-    locale,
-    `site-${locale}.png`,
-  );
-  for (const school of catalog.schools)
-    checkPage(
-      `${locale}/${school.slug}`,
-      locale,
-      `school-${locale}-${school.slug}.png`,
-      school.name,
-    );
-  for (const course of catalog.courses)
-    checkPage(
-      `${locale}/${course.school}/${course.slug}`,
-      locale,
-      `course-${locale}-${course.school}-${course.slug}.png`,
-      course.name,
-    );
+const images = ["site.png"];
+checkPage("es", "site.png");
+checkPage("es/privacidad", "site.png");
+for (const school of catalog.schools) {
+  const image = `school-${school.slug}.png`;
+  images.push(image);
+  checkPage(`es/${school.slug}`, image, school.name);
 }
+for (const course of catalog.courses) {
+  const image = `course-${course.school}-${course.slug}.png`;
+  images.push(image);
+  checkPage(`es/${course.school}/${course.slug}`, image, course.name);
+}
+assert.ok(!existsSync("out/en"), "English routes must not be exported");
+assert.deepEqual(readdirSync("out/og").sort(), images.sort(), "Unexpected or missing OG images");
 for (const item of payload.items)
   assert.ok(
     existsSync(path.join("out", item.path)),
@@ -79,5 +72,5 @@ function walk(directory) {
 }
 walk("out");
 console.log(
-  `Verified ${checked} localized pages, their OG images, and ${payload.items.length} PDFs.`,
+  `Verified ${checked} Spanish pages, ${images.length} OG images, and ${payload.items.length} PDFs.`,
 );

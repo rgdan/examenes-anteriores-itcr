@@ -20,7 +20,7 @@ test("social titles preserve long accented names within the image", () => {
   assert.ok(fitTitle("Cálculo diferencial e integral").lines.length <= 2);
 });
 
-test("school captions default to Spanish and localize only for English routes", () => {
+test("school captions use Spanish", () => {
   assert.equal(
     courseSubtitle({ schoolName: "Matemática", code: "" }),
     "Escuela de Matemática",
@@ -28,10 +28,6 @@ test("school captions default to Spanish and localize only for English routes", 
   assert.equal(
     courseSubtitle({ schoolName: "Matemática", code: "MA1102" }),
     "Escuela de Matemática",
-  );
-  assert.equal(
-    courseSubtitle({ schoolName: "Matemática" }, "en"),
-    "School of Matemática",
   );
 });
 

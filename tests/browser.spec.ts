@@ -41,7 +41,7 @@ test("pre-rendered browsing, normalized search, real PDFs and metadata", async (
   );
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
-    new RegExp(`course-es-${course.school}-${course.slug}\\.png$`),
+    new RegExp(`course-${course.school}-${course.slug}\\.png$`),
   );
   await page.locator(".exam-section > summary").first().click();
   const pdf = page.locator("a.doc-link:visible").first();
@@ -61,13 +61,14 @@ test("pre-rendered browsing, normalized search, real PDFs and metadata", async (
   expect(errors).toEqual([]);
 });
 
-test("appearance persists and language changes preserve the current course", async ({
+test("appearance persists with Spanish-only settings", async ({
   page,
 }) => {
   await page.goto(courseUrl);
   await expect(
     page.getByRole("link", { name: "English", exact: true }),
-  ).toBeHidden();
+  ).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await page.locator(".settings-menu summary").click();
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
@@ -80,15 +81,7 @@ test("appearance persists and language changes preserve the current course", asy
     "rgb(25, 27, 30)",
   );
   await page.locator(".settings-menu summary").click();
-  await page.getByRole("link", { name: "English", exact: true }).click();
-  await expect(page).toHaveURL(`${base}/en/${course.school}/${course.slug}/`);
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.locator("body")).toHaveCSS(
-    "background-color",
-    "rgb(25, 27, 30)",
-  );
-  await page.locator(".settings-menu summary").click();
-  await page.getByRole("radio", { name: "System", exact: true }).check();
+  await page.getByRole("radio", { name: "Sistema", exact: true }).check();
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
@@ -99,7 +92,7 @@ test("appearance persists and language changes preserve the current course", asy
       localStorage.getItem("examenes-anteriores-itcr:appearance"),
     ),
   ).toBeNull();
-  await page.getByRole("radio", { name: "Light", exact: true }).check();
+  await page.getByRole("radio", { name: "Claro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
     "rgb(248, 249, 250)",
@@ -249,6 +242,8 @@ test("preview serves the root and rejects paths outside its export", async ({
   expect((await request.get(`${base}/%ZZ`)).status()).toBe(400);
   expect((await request.post(`${base}/es/`)).status()).toBe(405);
   expect((await request.get(`${base}/index.json`)).status()).toBe(404);
+  expect((await request.get(`${base}/en/`)).status()).toBe(404);
+  expect((await request.get(`${base}/en/${course.school}/${course.slug}/`)).status()).toBe(404);
   const missing = await request.get(`${base}/missing-course/`);
   expect(missing.status()).toBe(404);
   expect(await missing.text()).toContain("No encontrado.");
@@ -260,10 +255,10 @@ test("preview serves the root and rejects paths outside its export", async ({
 test("static HTML is useful without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  await page.goto(`http://127.0.0.1:3000${base}/en/`);
+  await page.goto(`http://127.0.0.1:3000${base}/es/`);
   await expect(page.locator(".course-row")).toHaveCount(catalog.courses.length);
   await page.locator(".school-picker > button").click();
-  await expect(page.getByRole("navigation", { name: "Schools", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Escuelas", exact: true })).toBeVisible();
   await page.locator(".school-picker [popover] a").last().click();
   await page.locator(".course-main").first().click();
   await page.locator(".exam-section > summary").first().click();

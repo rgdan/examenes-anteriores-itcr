@@ -6,29 +6,24 @@ import {
   type Course,
   type ExamGroup,
 } from "../lib/catalog";
-import { coursePath, privacyPath, schoolPath, type Locale } from "../lib/paths";
-import { examLabel, strings } from "../lib/i18n";
+import { schoolPath } from "../lib/paths";
+import { examLabel, labels } from "../lib/labels";
 import { SiteShell } from "./site-shell";
 import { CourseDirectory } from "./course-directory";
 import { PdfLink } from "./pdf-link";
 import { PrivacyContent } from "./privacy-content";
 
-export function HomePage({ locale }: { locale: Locale }) {
+export function HomePage() {
   const catalog = getCatalog();
   return (
-    <SiteShell
-      home
-      locale={locale}
-      alternatePath={`/${locale === "es" ? "en" : "es"}/`}
-    >
+    <SiteShell home>
       <h1 className="sr-only">Exámenes anteriores ITCR</h1>
-      <CourseDirectory courses={catalog.courses} locale={locale} />
+      <CourseDirectory courses={catalog.courses} />
     </SiteShell>
   );
 }
 
-function CourseExams({ course, locale }: { course: Course; locale: Locale }) {
-  const t = strings(locale);
+function CourseExams({ course }: { course: Course }) {
   const groups = new Map<
     string,
     { label: string; years: Map<string, ExamGroup[]> }
@@ -39,7 +34,7 @@ function CourseExams({ course, locale }: { course: Course; locale: Locale }) {
       groups.set(key, {
         label:
           exam.professor ||
-          (key === "__catedra__" ? t.coordinated : t.unknownProfessor),
+          (key === "__catedra__" ? labels.coordinated : labels.unknownProfessor),
         years: new Map(),
       });
     const years = groups.get(key)!.years;
@@ -56,15 +51,15 @@ function CourseExams({ course, locale }: { course: Course; locale: Locale }) {
               <summary>
                 <h3>{year}</h3>
                 <span>
-                  {exams.length} {exams.length === 1 ? t.exam : t.exams}
+                  {exams.length} {exams.length === 1 ? labels.exam : labels.exams}
                 </span>
               </summary>
               {[...new Set(exams.map((exam) => exam.semester))].map(
                 (period) => {
                   const semester =
                     period === "V"
-                      ? t.summer
-                      : `${t.semester} ${period === "IS" ? "I" : "II"}`;
+                      ? labels.summer
+                      : `${labels.semester} ${period === "IS" ? "I" : "II"}`;
                   return (
                     <section className="exam-period" key={period}>
                       <h4 className="period-heading">{semester}</h4>
@@ -72,7 +67,7 @@ function CourseExams({ course, locale }: { course: Course; locale: Locale }) {
                         {exams
                           .filter((exam) => exam.semester === period)
                           .map((exam) => {
-                            const label = examLabel(exam, locale);
+                            const label = examLabel(exam);
                             const title = `${course.name} · ${label} · ${semester} ${year}`;
                             return (
                               <li className="exam-row" key={exam.id}>
@@ -81,18 +76,16 @@ function CourseExams({ course, locale }: { course: Course; locale: Locale }) {
                                   {exam.statement && (
                                     <PdfLink
                                       path={exam.statement}
-                                      title={`${title} · ${t.statement}`}
-                                      label={t.statement}
-                                      locale={locale}
+                                      title={`${title} · ${labels.statement}`}
+                                      label={labels.statement}
                                       primary
                                     />
                                   )}
                                   {exam.solution && (
                                     <PdfLink
                                       path={exam.solution}
-                                      title={`${title} · ${t.solution}`}
-                                      label={t.solution}
-                                      locale={locale}
+                                      title={`${title} · ${labels.solution}`}
+                                      label={labels.solution}
                                     />
                                   )}
                                 </div>
@@ -112,84 +105,59 @@ function CourseExams({ course, locale }: { course: Course; locale: Locale }) {
   );
 }
 
-export function RoutedPage({
-  locale,
-  segments = [],
-}: {
-  locale: Locale;
-  segments?: string[];
-}) {
-  if (!segments.length) return <HomePage locale={locale} />;
-  const t = strings(locale);
-  const other = locale === "es" ? "en" : "es";
-  if (
-    segments.length === 1 &&
-    segments[0] === (locale === "es" ? "privacidad" : "privacy")
-  )
+export function RoutedPage({ segments = [] }: { segments?: string[] }) {
+  if (!segments.length) return <HomePage />;
+  if (segments.length === 1 && segments[0] === "privacidad")
     return (
-      <SiteShell locale={locale} alternatePath={privacyPath(other)}>
-        <PrivacyContent locale={locale} />
+      <SiteShell>
+        <PrivacyContent />
       </SiteShell>
     );
   const school = getCatalog().schools.find((item) => item.slug === segments[0]);
   if (!school || segments.length > 2) notFound();
   if (segments.length === 1)
     return (
-      <SiteShell
-        locale={locale}
-        school={school.slug}
-        alternatePath={schoolPath(other, school.slug)}
-      >
-        <nav
-          className="breadcrumbs"
-          aria-label={locale === "es" ? "Ubicación" : "Breadcrumb"}
-        >
-          <Link prefetch={false} href={`/${locale}/`}>
-            {t.home}
+      <SiteShell school={school.slug}>
+        <nav className="breadcrumbs" aria-label="Ubicación">
+          <Link prefetch={false} href="/es/">
+            {labels.home}
           </Link>
           <span aria-hidden="true">/</span>
           <span>{school.name}</span>
         </nav>
         <div className="page-heading school-heading">
-          <p className="page-kicker">{t.school}</p>
+          <p className="page-kicker">{labels.school}</p>
           <h1>{school.name}</h1>
         </div>
-        <CourseDirectory courses={school.courses} locale={locale} />
+        <CourseDirectory courses={school.courses} />
       </SiteShell>
     );
   const course = getCourse(school.slug, segments[1]);
   if (!course) notFound();
   return (
-    <SiteShell
-      locale={locale}
-      school={school.slug}
-      alternatePath={coursePath(other, school.slug, course.slug)}
-    >
-      <nav
-        className="breadcrumbs"
-        aria-label={locale === "es" ? "Ubicación" : "Breadcrumb"}
-      >
-        <Link prefetch={false} href={`/${locale}/`}>
-          {t.home}
+    <SiteShell school={school.slug}>
+      <nav className="breadcrumbs" aria-label="Ubicación">
+        <Link prefetch={false} href="/es/">
+          {labels.home}
         </Link>
         <span aria-hidden="true">/</span>
-        <Link prefetch={false} href={schoolPath(locale, school.slug)}>
+        <Link prefetch={false} href={schoolPath(school.slug)}>
           {school.name}
         </Link>
       </nav>
       <div className="course-heading">
         <p className="page-kicker">
-          {course.code || t.course}
-          {course.credits ? ` · ${course.credits} ${t.credits}` : ""}
+          {course.code || labels.course}
+          {course.credits ? ` · ${course.credits} ${labels.credits}` : ""}
         </p>
         <h1>{course.name}</h1>
         {course.isDefunct && (
           <p className="course-status">
-            <span className="retired-label">{t.retired}</span>
+            <span className="retired-label">{labels.retired}</span>
           </p>
         )}
       </div>
-      <CourseExams course={course} locale={locale} />
+      <CourseExams course={course} />
     </SiteShell>
   );
 }
