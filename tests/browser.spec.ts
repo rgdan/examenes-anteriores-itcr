@@ -69,6 +69,10 @@ test("appearance persists with Spanish-only settings", async ({
     page.getByRole("link", { name: "English", exact: true }),
   ).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  const gear = page.locator(".settings-menu summary");
+  await expect(gear).toHaveAccessibleName("Ajustes");
+  await expect(gear).toHaveText("");
+  await expect(gear.locator("svg")).toHaveCount(1);
   await page.locator(".settings-menu summary").click();
   await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
   await expect(page.locator("body")).toHaveCSS(
@@ -97,6 +101,46 @@ test("appearance persists with Spanish-only settings", async ({
     "background-color",
     "rgb(248, 249, 250)",
   );
+});
+
+test("parcial filtering spans years, updates counts, and restores the full archive", async ({ page }) => {
+  const subject = catalog.courses
+    .map((item) => buildCourse(payload, item.school, item.slug)!)
+    .find((item) => item.exams.some((exam) => exam.parcial === "S") &&
+      item.exams.some((exam) => exam.parcial === "RP"))!;
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(`${base}/es/${subject.school}/${subject.slug}/`);
+  const filter = page.getByLabel("Mostrar", { exact: true });
+  await expect(filter).toBeVisible();
+  await filter.focus();
+  const partials = [...new Set(subject.exams.map((exam) => exam.parcial))]
+    .sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
+  expect(await filter.locator("option").evaluateAll((options) =>
+    options.map((option) => (option as HTMLOptionElement).value))).toEqual(["", ...partials]);
+  for (const partial of partials) {
+    await filter.selectOption(partial);
+    const expected = subject.exams.filter((exam) => exam.parcial === partial).length;
+    await expect(page.locator(".exam-row:visible")).toHaveCount(expected);
+    expect(await page.locator(".exam-row:visible").evaluateAll((rows, partial) =>
+      rows.every((row) => row.getAttribute("data-partial") === partial), partial)).toBe(true);
+    for (const year of await page.locator(".exam-section:visible").all()) {
+      const visible = await year.locator(".exam-row:visible").count();
+      expect(visible).toBeGreaterThan(0);
+      await expect(year.locator("[data-exam-count]")).toHaveText(
+        `${visible} ${visible === 1 ? "examen" : "exámenes"}`,
+      );
+    }
+    await expect(page.locator(".course-exams [role=status]")).toHaveText(
+      `${expected} ${expected === 1 ? "examen" : "exámenes"}`,
+    );
+    await expect(filter).toBeFocused();
+  }
+  await filter.selectOption("");
+  await expect(page.locator(".exam-row:not([hidden])")).toHaveCount(subject.exams.length);
+  await expect(page.locator(".exam-section[hidden], .exam-period[hidden], .professor-section[hidden]")).toHaveCount(0);
+  await expect(page.locator(".exam-section[open]")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
 });
 
 test("blocked storage preserves browsing and temporary appearance choices", async ({
@@ -261,6 +305,7 @@ test("static HTML is useful without JavaScript", async ({ browser }) => {
   await expect(page.getByRole("navigation", { name: "Escuelas", exact: true })).toBeVisible();
   await page.locator(".school-picker [popover] a").last().click();
   await page.locator(".course-main").first().click();
+  await expect(page.getByLabel("Mostrar", { exact: true })).toBeHidden();
   await page.locator(".exam-section > summary").first().click();
   await expect(page.locator("a.doc-link").first()).toBeVisible();
   await context.close();

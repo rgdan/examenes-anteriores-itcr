@@ -7,11 +7,12 @@ import {
   type ExamGroup,
 } from "../lib/catalog";
 import { schoolPath } from "../lib/paths";
-import { examLabel, labels } from "../lib/labels";
+import { examLabel, partialLabel, labels } from "../lib/labels";
 import { SiteShell } from "./site-shell";
 import { CourseDirectory } from "./course-directory";
 import { PdfLink } from "./pdf-link";
 import { PrivacyContent } from "./privacy-content";
+import { ExamFilter } from "./exam-filter";
 
 export function HomePage() {
   const catalog = getCatalog();
@@ -41,8 +42,11 @@ function CourseExams({ course }: { course: Course }) {
     if (!years.has(exam.year)) years.set(exam.year, []);
     years.get(exam.year)!.push(exam);
   }
+  const partials = [...new Set(course.exams.map((exam) => exam.parcial))]
+    .sort((a, b) => a.localeCompare(b, "es", { numeric: true }))
+    .map((value) => ({ value, label: partialLabel(value) }));
   return (
-    <div className="course-exams">
+    <ExamFilter partials={partials}>
       {[...groups].map(([key, group]) => (
         <section className="professor-section" key={key}>
           <h2 className="professor-heading">{group.label}</h2>
@@ -50,7 +54,7 @@ function CourseExams({ course }: { course: Course }) {
             <details className="exam-section" key={year}>
               <summary>
                 <h3>{year}</h3>
-                <span>
+                <span data-exam-count>
                   {exams.length} {exams.length === 1 ? labels.exam : labels.exams}
                 </span>
               </summary>
@@ -70,7 +74,7 @@ function CourseExams({ course }: { course: Course }) {
                             const label = examLabel(exam);
                             const title = `${course.name} · ${label} · ${semester} ${year}`;
                             return (
-                              <li className="exam-row" key={exam.id}>
+                              <li className="exam-row" key={exam.id} data-partial={exam.parcial}>
                                 <h5 className="exam-label">{label}</h5>
                                 <div className="exam-actions">
                                   {exam.statement && (
@@ -101,7 +105,7 @@ function CourseExams({ course }: { course: Course }) {
           ))}
         </section>
       ))}
-    </div>
+    </ExamFilter>
   );
 }
 
