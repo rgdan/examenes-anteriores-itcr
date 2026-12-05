@@ -49,7 +49,6 @@ export interface CourseSummary {
   credits: number;
   isDefunct: boolean;
   examCount: number;
-  pdfCount: number;
 }
 export interface Course extends CourseSummary {
   exams: ExamGroup[];
@@ -57,13 +56,11 @@ export interface Course extends CourseSummary {
 export interface School {
   slug: string;
   name: string;
-  blurb: string;
   courses: CourseSummary[];
 }
 export interface Catalog {
   schools: School[];
   courses: CourseSummary[];
-  total: number;
 }
 export function foldText(value: unknown): string;
 export function buildCatalog(payload: Payload): Catalog;
