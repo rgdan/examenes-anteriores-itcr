@@ -45,6 +45,7 @@
  * @property {number} creditAmount
  * @property {boolean} isCoordinated - When true, exams live directly under the subject folder
  * @property {boolean} isDefunct - When true, indicates course is no longer offered
+ * @property {string} [successorCourseCode] - Code of the current course replacing this one
  */
 
 /**
@@ -291,12 +292,21 @@ function validateSubjectMetadataFile(data, relativePath) {
     throw new Error(`Invalid 'creditAmount' in ${relativePath}. Expected an integer >= 0.`);
   }
 
+  let successorCourseCode;
+  if (data.successorCourseCode !== undefined) {
+    successorCourseCode = assertNonEmptyString(data.successorCourseCode, "successorCourseCode", relativePath).toUpperCase();
+    if (!/^[A-Z]{2}[0-9]{4}$/.test(successorCourseCode) || data.isDefunct !== true) {
+      throw new Error(`Invalid 'successorCourseCode' in ${relativePath}. Expected a course code on a discontinued course.`);
+    }
+  }
+
   return {
     properSpelling: assertNonEmptyString(data.properSpelling, "properSpelling", relativePath),
     courseCode: assertString(data.courseCode, "courseCode", relativePath).trim(),
     creditAmount,
     isCoordinated: assertBoolean(data.isCoordinated, "isCoordinated", relativePath),
-    isDefunct: assertBoolean(data.isDefunct, "isDefunct", relativePath)
+    isDefunct: assertBoolean(data.isDefunct, "isDefunct", relativePath),
+    ...(successorCourseCode ? { successorCourseCode } : {})
   };
 }
 

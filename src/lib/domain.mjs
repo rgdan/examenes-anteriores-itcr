@@ -128,15 +128,29 @@ export function buildCatalog(payload) {
 }
 
 export function buildCourse(payload, school, subject) {
-  const summary = buildCatalog(payload).courses.find(
+  const { courses } = buildCatalog(payload);
+  const summary = courses.find(
     (course) => course.school === school && course.slug === subject,
   );
   if (!summary) return null;
+  const successorCode = payload.subjectMetadata[summary.id]?.successorCourseCode;
+  let successor = null;
+  if (successorCode) {
+    const matches = courses.filter(
+      (course) => course.code.toUpperCase() === successorCode.toUpperCase(),
+    );
+    if (!summary.isDefunct || matches.length !== 1 || matches[0].isDefunct) {
+      throw new Error(`Invalid successorCourseCode '${successorCode}' for ${summary.id}: expected one current course in the archive.`);
+    }
+    const { school, slug, name, code } = matches[0];
+    successor = { school, slug, name, code };
+  }
   const items = payload.items.filter(
     (item) => item.school === school && item.subject === subject,
   );
   return {
     ...summary,
+    successor,
     exams: groupsFor(
       items,
       payload.subjectMetadata[summary.id]?.isCoordinated !== false,
