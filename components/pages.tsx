@@ -76,9 +76,7 @@ function CourseExams({ course, locale }: { course: Course; locale: Locale }) {
                             const title = `${course.name} · ${label} · ${semester} ${year}`;
                             return (
                               <li className="exam-row" key={exam.id}>
-                                <div className="exam-info">
-                                  <h5>{label}</h5>
-                                </div>
+                                <h5 className="exam-label">{label}</h5>
                                 <div className="exam-actions">
                                   {exam.statement && (
                                     <PdfLink
@@ -180,16 +178,16 @@ export function RoutedPage({
         </Link>
       </nav>
       <div className="course-heading">
-        <div>
-          <p className="page-kicker">
-            {course.code || t.course}
-            {course.credits ? ` · ${course.credits} ${t.credits}` : ""}
+        <p className="page-kicker">
+          {course.code || t.course}
+          {course.credits ? ` · ${course.credits} ${t.credits}` : ""}
+        </p>
+        <h1>{course.name}</h1>
+        {course.isDefunct && (
+          <p className="course-status">
+            <span className="retired-label">{t.retired}</span>
           </p>
-          <h1>{course.name}</h1>
-          {course.isDefunct && (
-            <p className="course-status"><span className="retired-label">{t.retired}</span></p>
-          )}
-        </div>
+        )}
       </div>
       <CourseExams course={course} locale={locale} />
     </SiteShell>

@@ -37,10 +37,24 @@ export function SiteShell({
       </header>
       <div className="navigation-bar">
         <div className="navigation-inner">
-          <Link prefetch={false} className="home-button" href={`/${locale}/`}
-            aria-label={t.home} aria-current={home ? "page" : undefined}>
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
-              stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <Link
+            prefetch={false}
+            className="home-button"
+            href={`/${locale}/`}
+            aria-label={t.home}
+            aria-current={home ? "page" : undefined}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M3 10.5 12 3l9 7.5M5 9v12h5v-7h4v7h5V9" />
             </svg>
           </Link>
