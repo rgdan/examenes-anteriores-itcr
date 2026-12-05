@@ -64,7 +64,7 @@ flowchart TD
     renombrador -->|Renombra y organiza archivos de| repositorio
     repositorio -->|Archivos y metadatos| gh_actions
     gh_actions -->|Ejecuta| generador_indice
-    generador_indice -->|Genera index.json para| compilacion
+    generador_indice -->|Genera .generated/index.json para| compilacion
     compilacion -->|Genera HTML e imágenes Open Graph| gh_actions
     gh_actions -->|Publica en GitHub Pages| app_web
     estudiante -->|Consulta exámenes anteriores en| app_web

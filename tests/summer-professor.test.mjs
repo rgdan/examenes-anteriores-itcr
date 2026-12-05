@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildCourse } from "../lib/domain.mjs";
+import { buildCourse } from "../src/lib/domain.mjs";
 
 test("non-coordinated summer exams keep unknown and named professors separate", () => {
   const exam = {

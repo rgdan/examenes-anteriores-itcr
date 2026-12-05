@@ -31,7 +31,7 @@ test("positive partial numbers preserve semesters, kinds, variants and summer pa
   ];
   generateIndex(files, (result, root) => {
     assert.equal(result.status, 0, result.stderr);
-    const { items } = JSON.parse(readFileSync(path.join(root, "index.json"), "utf8"));
+    const { items } = JSON.parse(readFileSync(path.join(root, ".generated/index.json"), "utf8"));
     assert.equal(items.length, files.length);
     assert.ok(items.some((item) => item.parcial === "P10"));
     assert.ok(items.some((item) => item.variant === "extraordinario" && item.variation === "V2"));
@@ -47,7 +47,7 @@ test("regular exams precede extraordinary exams, including replacement exams", (
     "RP_IS_2025_E_E.pdf",
   ], (result, root) => {
     assert.equal(result.status, 0, result.stderr);
-    const { items } = JSON.parse(readFileSync(path.join(root, "index.json"), "utf8"));
+    const { items } = JSON.parse(readFileSync(path.join(root, ".generated/index.json"), "utf8"));
     for (const parcial of ["P1", "RP"]) {
       assert.deepEqual(
         items.filter((item) => item.parcial === parcial).map((item) => item.variant),

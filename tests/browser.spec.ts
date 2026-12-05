@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
-import { buildCatalog, buildCourse } from "../lib/domain.mjs";
+import { buildCatalog, buildCourse } from "../src/lib/domain.mjs";
 
 const base = "/examenes-anteriores-itcr";
-const payload = JSON.parse(readFileSync("index.json", "utf8"));
+const payload = JSON.parse(readFileSync(".generated/index.json", "utf8"));
 const catalog = buildCatalog(payload);
 const course = catalog.courses.find((item) =>
   buildCourse(payload, item.school, item.slug)!.exams.some(
@@ -272,7 +272,7 @@ test("phone navigation, settings and exam actions fit touch layouts and larger t
         expect(menu.y + menu.height).toBeLessThanOrEqual(780);
         if (width === 390) {
           expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
-          await page.screenshot({ path: "docs/v2-menu-mobile.png", animations: "disabled" });
+          await page.screenshot({ path: "docs/images/v2-menu-mobile.png", animations: "disabled" });
         }
         await page.locator(".school-picker [popover] a").last().tap();
         await expect(page.locator(".school-picker > button")).toContainText(catalog.schools.at(-1)!.name);
@@ -321,6 +321,7 @@ test("preview serves the root and rejects paths outside its export", async ({
   expect((await request.get(`${base}/%ZZ`)).status()).toBe(400);
   expect((await request.post(`${base}/`)).status()).toBe(405);
   expect((await request.get(`${base}/index.json`)).status()).toBe(404);
+  expect((await request.get(`${base}/.generated/index.json`)).status()).toBe(404);
   expect((await request.get(`${base}/es/`)).status()).toBe(404);
   expect((await request.get(`${base}/en/`)).status()).toBe(404);
   expect((await request.get(`${base}/en/${course.school}/${course.slug}/`)).status()).toBe(404);
@@ -362,16 +363,16 @@ test("accessible themes, privacy, and representative screenshots", async ({
       ).violations,
     ).toEqual([]);
     await page.screenshot({
-      path: `docs/v2-${colorScheme}.png`,
+      path: `docs/images/v2-${colorScheme}.png`,
       animations: "disabled",
     });
   }
   await page.emulateMedia({ colorScheme: "light" });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: "docs/v2-mobile.png", animations: "disabled" });
+  await page.screenshot({ path: "docs/images/v2-mobile.png", animations: "disabled" });
   await page.goto(courseUrl);
   await page.locator(".exam-section").filter({ has: page.locator(".doc-link.primary") }).first().locator("summary").click();
-  await page.screenshot({ path: "docs/v2-course-mobile.png", animations: "disabled" });
+  await page.screenshot({ path: "docs/images/v2-course-mobile.png", animations: "disabled" });
   expect(
     (
       await new AxeBuilder({ page })
@@ -383,13 +384,13 @@ test("accessible themes, privacy, and representative screenshots", async ({
   await page.emulateMedia({ colorScheme: "dark" });
   await page.locator(".exam-section[open] > summary").hover();
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
-  await page.screenshot({ path: "docs/v2-course-dark.png", animations: "disabled" });
+  await page.screenshot({ path: "docs/images/v2-course-dark.png", animations: "disabled" });
   expect(await page.locator(".course-heading h1").evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeLessThanOrEqual(48);
   await page.goto(`${base}/fisica/`);
   expect(await page.locator(".school-heading h1").evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeLessThanOrEqual(48);
   await expect(page.locator(".course-row").first()).toBeInViewport({ ratio: 1 });
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
-  await page.screenshot({ path: "docs/v2-school-dark.png", animations: "disabled" });
+  await page.screenshot({ path: "docs/images/v2-school-dark.png", animations: "disabled" });
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto(`${base}/privacidad/`);
   await expect(

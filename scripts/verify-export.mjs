@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { buildCatalog } from "../lib/domain.mjs";
+import { buildCatalog } from "../src/lib/domain.mjs";
 
-const payload = JSON.parse(readFileSync("index.json", "utf8"));
+const payload = JSON.parse(readFileSync(".generated/index.json", "utf8"));
 assert.ok(payload.items.length > 0, "Archive must contain PDFs");
 const catalog = buildCatalog(payload);
 let checked = 0;
@@ -68,7 +68,7 @@ for (const item of payload.items)
 function walk(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     assert.ok(
-      ![".git", ".github", ".env", "metadata.json", "index.json"].includes(
+      ![".git", ".github", ".env", ".generated", "metadata.json", "index.json"].includes(
         entry.name,
       ),
       `Private/source data in export: ${entry.name}`,

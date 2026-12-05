@@ -1,6 +1,6 @@
 # Project specific
 exams/**
-index.json
+/.generated/
 node_modules/
 .next/
 out/

@@ -13,7 +13,7 @@ if (result.error) throw result.error;
 if (result.status !== 0) process.exit(result.status || 1);
 
 const { items } = JSON.parse(
-  readFileSync(path.join(root, "index.json"), "utf8"),
+  readFileSync(path.join(root, ".generated/index.json"), "utf8"),
 );
 const publicDir = path.join(root, "public");
 const targetDir = path.join(publicDir, "exams");
@@ -35,7 +35,7 @@ for (const item of items) {
 }
 mkdirSync(publicDir, { recursive: true });
 copyFileSync(
-  path.join(root, "favicon-neo.svg"),
+  path.join(root, "assets/favicon-neo.svg"),
   path.join(publicDir, "favicon-neo.svg"),
 );
 mkdirSync(path.join(publicDir, "fonts"), { recursive: true });

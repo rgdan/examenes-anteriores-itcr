@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildCatalog, buildCourse, foldText } from "../lib/domain.mjs";
+import { buildCatalog, buildCourse, foldText } from "../src/lib/domain.mjs";
 
 const item = (overrides = {}) => ({
   school: "mate",
@@ -166,7 +166,7 @@ test("asset preparation copies only indexed PDFs", async () => {
         new URL(`../scripts/${script}`, import.meta.url),
         path.join(root, "scripts", script),
       );
-    writeFileSync(path.join(root, "favicon-neo.svg"), "icon");
+    writeFileSync(path.join(root, "assets/favicon-neo.svg"), "icon");
     writeFileSync(
       path.join(root, "exams/mate/calculo/P1_IS_2025_E.pdf"),
       "pdf",
@@ -188,6 +188,8 @@ test("asset preparation copies only indexed PDFs", async () => {
       false,
     );
     assert.equal(existsSync(path.join(root, "public/index.json")), false);
+    assert.equal(existsSync(path.join(root, "public/.generated")), false);
+    assert.equal(existsSync(path.join(root, "index.json")), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

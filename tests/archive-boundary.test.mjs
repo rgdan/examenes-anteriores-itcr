@@ -26,8 +26,10 @@ for (const kind of ["file", "directory", "cycle", "root"]) {
         );
       mkdirSync(path.join(root, "outside"));
       writeFileSync(path.join(root, "outside/private.txt"), "private marker");
-      writeFileSync(path.join(root, "favicon-neo.svg"), "icon");
-      writeFileSync(path.join(root, "index.json"), "previous index");
+      mkdirSync(path.join(root, "assets"));
+      mkdirSync(path.join(root, ".generated"));
+      writeFileSync(path.join(root, "assets/favicon-neo.svg"), "icon");
+      writeFileSync(path.join(root, ".generated/index.json"), "previous index");
       if (kind === "root") {
         symlinkSync("outside", path.join(root, "exams"));
       } else {
@@ -55,7 +57,7 @@ for (const kind of ["file", "directory", "cycle", "root"]) {
         /Symbolic links are not allowed in the exam archive/,
       );
       assert.equal(
-        readFileSync(path.join(root, "index.json"), "utf8"),
+        readFileSync(path.join(root, ".generated/index.json"), "utf8"),
         "previous index",
       );
       assert.equal(existsSync(path.join(root, "public")), false);
