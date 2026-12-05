@@ -6,6 +6,8 @@ export const labels = {
   schools: "Escuelas",
   privacy: "Privacidad",
   settings: "Ajustes",
+  showExams: "Mostrar",
+  allExams: "Todos los exámenes",
   close: "Cerrar",
   intro: "Consulta el archivo por materia, escuela o código de curso.",
   search: "Buscar una materia",
@@ -37,13 +39,16 @@ export const labels = {
   skip: "Saltar al contenido",
 };
 
+export function partialLabel(partial: string) {
+  return partial === "RP"
+    ? "Reposición"
+    : partial === "S"
+      ? "Suficiencia"
+      : `Parcial ${partial.slice(1)}`;
+}
+
 export function examLabel(exam: ExamGroup) {
-  let label =
-    exam.parcial === "RP"
-      ? "Reposición"
-      : exam.parcial === "S"
-        ? "Suficiencia"
-        : `Parcial ${exam.parcial.slice(1)}`;
+  let label = partialLabel(exam.parcial);
   if (exam.variant === "extraordinario") label += " · Extraordinario";
   if (exam.variation) label += ` · ${exam.variation}`;
   return label;
