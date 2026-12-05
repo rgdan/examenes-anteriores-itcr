@@ -78,7 +78,10 @@ test("appearance persists with Spanish-only settings", async ({
   await expect(gear).toHaveText("");
   await expect(gear.locator("svg")).toHaveCount(1);
   await page.locator(".settings-menu summary").click();
-  await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
+  await expect(page.locator(".settings-panel a")).toHaveCount(0);
+  await expect(page.locator(".site-footer").getByRole("link", { name: "Privacidad", exact: true })).toBeVisible();
+  await page.locator(".theme-options label").filter({ hasText: "Oscuro" }).click();
+  await expect(page.getByRole("radio", { name: "Oscuro", exact: true })).toBeChecked();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
     "rgb(36, 38, 44)",
@@ -89,7 +92,8 @@ test("appearance persists with Spanish-only settings", async ({
     "rgb(36, 38, 44)",
   );
   await page.locator(".settings-menu summary").click();
-  await page.getByRole("radio", { name: "Sistema", exact: true }).check();
+  await page.locator(".theme-options label").filter({ hasText: "Sistema" }).click();
+  await expect(page.getByRole("radio", { name: "Sistema", exact: true })).toBeChecked();
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
@@ -100,11 +104,17 @@ test("appearance persists with Spanish-only settings", async ({
       localStorage.getItem("examenes-anteriores-itcr:appearance"),
     ),
   ).toBeNull();
-  await page.getByRole("radio", { name: "Claro", exact: true }).check();
+  await page.locator(".theme-options label").filter({ hasText: "Claro" }).click();
+  await expect(page.getByRole("radio", { name: "Claro", exact: true })).toBeChecked();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
     "rgb(239, 239, 231)",
   );
+  await page.getByRole("radio", { name: "Claro", exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Oscuro", exact: true })).toBeChecked();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("radio", { name: "Claro", exact: true })).toBeChecked();
 });
 
 test("parcial filtering spans years, updates counts, and restores the full archive", async ({ page }) => {
@@ -190,7 +200,8 @@ test("blocked storage preserves browsing and temporary appearance choices", asyn
   });
   await page.goto(`${base}/`);
   await page.locator(".settings-menu summary").click();
-  await page.getByRole("radio", { name: "Oscuro", exact: true }).check();
+  await page.locator(".theme-options label").filter({ hasText: "Oscuro" }).click();
+  await expect(page.getByRole("radio", { name: "Oscuro", exact: true })).toBeChecked();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
     "rgb(36, 38, 44)",
