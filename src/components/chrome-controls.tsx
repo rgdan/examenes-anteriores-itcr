@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { labels } from "../lib/labels";
-import { BASE_PATH, privacyPath, schoolPath } from "../lib/paths";
+import { BASE_PATH, schoolPath } from "../lib/paths";
 
 export function SchoolPicker({
   schools,
@@ -126,9 +126,6 @@ export function Settings() {
             La apariencia no se pudo guardar. Se aplicará solo en esta página.
           </p>
         )}
-        <Link prefetch={false} href={privacyPath}>
-          {labels.privacy}
-        </Link>
       </div>
     </details>
   );
