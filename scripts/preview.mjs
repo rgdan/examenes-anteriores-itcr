@@ -89,5 +89,5 @@ http
     }
   })
   .listen(port, process.env.HOST || "127.0.0.1", () =>
-    console.log(`Preview: http://localhost:${port}${base}/es/`),
+    console.log(`Preview: http://localhost:${port}${base}/`),
   );
