@@ -4,8 +4,6 @@ import type { ExamGroup } from "./domain.mjs";
 const es = {
   name: "Exámenes anteriores",
   home: "Inicio",
-  chooseSchool: "Elegir escuela",
-  changeSchool: "Cambiar escuela",
   schools: "Escuelas",
   privacy: "Privacidad",
   settings: "Ajustes",
@@ -42,8 +40,6 @@ const es = {
 const en: typeof es = {
   name: "Past exams",
   home: "Home",
-  chooseSchool: "Choose a school",
-  changeSchool: "Change school",
   schools: "Schools",
   privacy: "Privacy",
   settings: "Settings",

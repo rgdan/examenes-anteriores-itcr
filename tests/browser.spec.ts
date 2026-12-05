@@ -140,7 +140,7 @@ test("visible school navigation, legacy links and narrow layouts", async ({
   await page.goto(`${base}/es/`);
   const navigation = page.locator(".school-navigation");
   await expect(navigation.getByRole("link")).toHaveCount(
-    catalog.schools.length + 1,
+    catalog.schools.length,
   );
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -211,6 +211,8 @@ test("phone navigation, settings and exam actions fit touch layouts and larger t
         await links.last().tap();
       }
       await expect(page).not.toHaveURL(`${base}/es/`);
+      await page.locator(".navigation-bar").getByRole("link", { name: "Inicio", exact: true }).tap();
+      await expect(page).toHaveURL(`${base}/es/`);
       await page.locator(".settings-menu > summary").tap();
       const panel = await page.locator(".settings-panel").boundingBox();
       expect(panel!.x).toBeGreaterThanOrEqual(0);
