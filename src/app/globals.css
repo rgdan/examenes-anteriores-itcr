@@ -411,11 +411,25 @@ h2 {
   letter-spacing: 0.06em;
 }
 .course-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
   margin: 1rem 0 0;
+}
+.course-status.has-successor {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+.course-status.has-successor .retired-label {
+  display: flex;
+  align-items: center;
+  padding: 0.65rem 0.85rem;
+  border: 0;
+  border-inline-end: 2px solid var(--line);
+  color: var(--yellow-ink);
+  background: var(--yellow);
+  font-weight: 700;
 }
 .successor-link {
   display: inline-flex;
@@ -423,11 +437,9 @@ h2 {
   gap: 1rem;
   min-height: 44px;
   max-width: 100%;
-  padding: 0.45rem 0.65rem;
-  border: 2px solid var(--line);
+  min-width: 0;
+  padding: 0.65rem 0.85rem;
   color: var(--ink);
-  background: var(--surface);
-  box-shadow: 3px 3px 0 var(--shadow);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -459,6 +471,15 @@ h2 {
 }
 .course-status .retired-label {
   padding: 0.3rem 0.65rem;
+}
+@media (max-width: 600px) {
+  .course-status.has-successor {
+    flex-direction: column;
+  }
+  .course-status.has-successor .retired-label {
+    border-inline-end: 0;
+    border-block-end: 2px solid var(--line);
+  }
 }
 .course-heading h1,
 .school-heading h1 {
