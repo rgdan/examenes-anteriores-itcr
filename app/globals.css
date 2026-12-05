@@ -332,7 +332,7 @@ h2 {
   letter-spacing: 0.06em;
 }
 .course-status {
-  margin: 1rem 0 0;
+  margin: 0 0 1.5rem;
 }
 .course-status .retired-label {
   padding: 0.3rem 0.65rem;
@@ -469,17 +469,44 @@ h2 {
 .course-exams [hidden] {
   display: none;
 }
+.course-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.course-title-row h1 { min-width: 0; }
 .exam-filter-disclosure {
-  margin-bottom: 1.25rem;
+  position: relative;
+  flex: none;
+  max-width: 45%;
 }
 .exam-filter-disclosure > summary {
-  display: none;
-}
-.exam-filter {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--link);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.exam-filter-disclosure > summary svg { flex: none; }
+.exam-filter-disclosure > summary::-webkit-details-marker { display: none; }
+.exam-filter {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
 }
 .exam-filter label {
   color: var(--muted);
@@ -495,22 +522,6 @@ h2 {
   background: var(--surface);
   font: inherit;
   font-size: 0.875rem;
-}
-@media (max-width: 600px) {
-  .exam-filter-disclosure > summary {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    width: fit-content;
-    min-width: 44px;
-    min-height: 44px;
-    padding-block: 0.75rem;
-    color: var(--link);
-    font-size: 0.875rem;
-    cursor: pointer;
-  }
-  .exam-filter-disclosure > summary::-webkit-details-marker { display: none; }
-  .exam-filter-disclosure[open] > summary { margin-bottom: 0.25rem; }
 }
 @media (pointer: coarse), (max-width: 600px) {
   .exam-filter select {
