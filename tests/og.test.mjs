@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { courseSubtitle, fitTitle } from "../scripts/generate-og.mjs";
+import { readFile } from "node:fs/promises";
+import { ImageResponse } from "next/og.js";
+import { courseSubtitle, fitTitle, preview } from "../scripts/generate-og.mjs";
 
 test("social titles preserve long accented names within the image", () => {
   for (const title of [
@@ -27,4 +29,34 @@ test("course subtitle omits an absent code", () => {
     courseSubtitle({ schoolName: "Matemática", code: "MA1102" }),
     "Matemática · MA1102",
   );
+});
+
+test("site and subject layouts render accented titles with the local fonts", async () => {
+  const fonts = await Promise.all(
+    [400, 700].map(async (weight) => ({
+      name: "Archivo",
+      data: await readFile(
+        new URL(`../assets/fonts/archivo-latin-${weight}-normal.woff`, import.meta.url),
+      ),
+      weight,
+      style: "normal",
+    })),
+  );
+  const images = [];
+  for (const type of ["site", "school", "course"]) {
+    const image = new ImageResponse(
+      preview(
+        type === "site" ? "Exámenes anteriores" : "Cálculo diferencial e integral",
+        "Matemática · MA1102",
+        type,
+      ),
+      { width: 1200, height: 630, fonts },
+    );
+    const png = Buffer.from(await image.arrayBuffer());
+    assert.equal(png.subarray(1, 4).toString(), "PNG");
+    assert.equal(png.readUInt32BE(16), 1200);
+    assert.equal(png.readUInt32BE(20), 630);
+    images.push(png);
+  }
+  assert.notDeepEqual(images[0], images[2]);
 });
