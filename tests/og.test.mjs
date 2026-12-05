@@ -20,14 +20,18 @@ test("social titles preserve long accented names within the image", () => {
   assert.ok(fitTitle("Cálculo diferencial e integral").lines.length <= 2);
 });
 
-test("course subtitle omits an absent code", () => {
+test("school captions default to Spanish and localize only for English routes", () => {
   assert.equal(
     courseSubtitle({ schoolName: "Matemática", code: "" }),
-    "Matemática",
+    "Escuela de Matemática",
   );
   assert.equal(
     courseSubtitle({ schoolName: "Matemática", code: "MA1102" }),
-    "Matemática · MA1102",
+    "Escuela de Matemática",
+  );
+  assert.equal(
+    courseSubtitle({ schoolName: "Matemática" }, "en"),
+    "School of Matemática",
   );
 });
 
@@ -43,12 +47,18 @@ test("site and subject layouts render accented titles with the local fonts", asy
     })),
   );
   const images = [];
-  for (const type of ["site", "school", "course"]) {
+  for (const [type, title, code] of [
+    ["site", "Exámenes anteriores", ""],
+    ["school", "Matemática", "Escuela"],
+    ["course", "Cálculo diferencial e integral", "MA1102"],
+    ["course", "Álgebra y cálculo diferencial e integral ".repeat(4).slice(0, 160).trim(), ""],
+  ]) {
     const image = new ImageResponse(
       preview(
-        type === "site" ? "Exámenes anteriores" : "Cálculo diferencial e integral",
-        "Matemática · MA1102",
+        title,
+        "Escuela de Matemática",
         type,
+        code,
       ),
       { width: 1200, height: 630, fonts },
     );
