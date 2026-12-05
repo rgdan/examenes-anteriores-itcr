@@ -498,14 +498,18 @@ h2 {
 }
 @media (max-width: 600px) {
   .exam-filter-disclosure > summary {
-    display: list-item;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     width: fit-content;
+    min-width: 44px;
     min-height: 44px;
     padding-block: 0.75rem;
     color: var(--link);
     font-size: 0.875rem;
     cursor: pointer;
   }
+  .exam-filter-disclosure > summary::-webkit-details-marker { display: none; }
   .exam-filter-disclosure[open] > summary { margin-bottom: 0.25rem; }
 }
 @media (pointer: coarse), (max-width: 600px) {
