@@ -189,16 +189,9 @@ h2 {
   flex: none;
   width: 44px;
   min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 0.35rem;
   color: var(--link);
-  background: var(--surface);
 }
-.home-button[aria-current] { border-color: var(--accent); }
-.home-button:hover {
-  background: var(--hover);
-  border-color: var(--link);
-}
+.home-button:hover { color: var(--ink); }
 .school-picker { display: none; flex: 1; min-width: 0; }
 .school-picker > button {
   anchor-name: --school-switcher;
