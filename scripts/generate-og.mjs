@@ -69,8 +69,11 @@ export function courseSubtitle(course) {
   return [course.schoolName, course.code].filter(Boolean).join(" · ");
 }
 
-function preview(title, subtitle) {
-  const { fontSize, lines } = fitTitle(title);
+export function preview(title, subtitle, type) {
+  const site = type === "site";
+  const { fontSize, lines } = site
+    ? { fontSize: 110, lines: title.split(" ") }
+    : fitTitle(title);
   return h(
     "div",
     {
@@ -79,86 +82,85 @@ function preview(title, subtitle) {
         height: "100%",
         display: "flex",
         position: "relative",
-        background: "#f8f9fa",
-        color: "#24272c",
-        fontFamily: "Geist",
+        overflow: "hidden",
+        background: site ? "#191b1e" : "#f8f9fa",
+        color: site ? "#f8f9fa" : "#24272c",
+        fontFamily: "Archivo",
       },
     },
+    !site
+      ? h(
+          "div",
+          {
+            style: {
+              display: "flex",
+              position: "absolute",
+              top: 56,
+              left: 76,
+              fontSize: 25,
+              color: "#365e9a",
+            },
+          },
+          "Exámenes anteriores ITCR",
+        )
+      : null,
     h(
       "div",
       {
         style: {
           display: "flex",
           position: "absolute",
-          top: 62,
-          left: 76,
-          alignItems: "center",
-          gap: 18,
-          fontSize: 25,
-        },
-      },
-      "EXÁMENES ANTERIORES ITCR",
-    ),
-    h(
-      "div",
-      {
-        style: {
-          display: "flex",
-          position: "absolute",
-          top: 157,
+          top: site ? 120 : 164,
           left: 76,
           width: 1048,
           flexDirection: "column",
-          alignItems: "flex-start",
-          gap: 15,
+          fontSize,
+          fontWeight: 700,
+          letterSpacing: "-0.04em",
+          lineHeight: 1.06,
         },
       },
-      h("div", { style: { width: 1048, height: 2, background: "#507bb8" } }),
-      h(
-        "div",
-        {
-          style: {
-            display: "flex",
-            flexDirection: "column",
-            fontSize,
-            letterSpacing: "-0.035em",
-            lineHeight: 1.12,
-          },
-        },
-        ...lines.map((line, index) =>
-          h("div", { key: index, style: { display: "flex" } }, line),
-        ),
+      ...lines.map((line, index) =>
+        h("div", { key: index, style: { display: "flex" } }, line),
       ),
-      subtitle
-        ? h(
-            "div",
-            {
-              style: {
-                display: "flex",
-                fontSize: 29,
-                color: "#365e9a",
-                lineHeight: 1.25,
-                maxHeight: 75,
-                overflow: "hidden",
-              },
-            },
-            subtitle,
-          )
-        : null,
     ),
+    site
+      ? h(
+          "div",
+          {
+            style: {
+              display: "flex",
+              position: "absolute",
+              bottom: 65,
+              left: 76,
+              fontSize: 28,
+              color: "#aeb5be",
+            },
+          },
+          subtitle,
+        )
+      : null,
     h(
       "div",
       {
         style: {
           display: "flex",
           position: "absolute",
-          bottom: 62,
-          left: 76,
-          fontSize: 22,
-          color: "#626a74",
+          bottom: 0,
+          right: 0,
+          width: site ? 336 : "100%",
+          height: site ? 164 : 132,
+          padding: site ? "0 56px" : "0 76px",
+          alignItems: "center",
+          justifyContent: site ? "center" : "flex-start",
+          background: "#365e9a",
+          color: "#ffffff",
+          fontSize: site ? 76 : 34,
+          fontWeight: 700,
+          letterSpacing: site ? "-0.04em" : "-0.015em",
         },
       },
-      "rgdan.github.io/examenes-anteriores-itcr",
+      site ? "ITCR" : subtitle,
     ),
   );
 }
@@ -173,19 +175,22 @@ async function generate() {
     entries.push([
       `site-${locale}.png`,
       locale === "es" ? "Exámenes anteriores" : "Past exams",
-      "Instituto Tecnológico de Costa Rica",
+      locale === "es" ? "Repositorio público" : "Public archive",
+      "site",
     ]);
     for (const school of catalog.schools)
       entries.push([
         `school-${locale}-${school.slug}.png`,
         school.name,
-        locale === "es" ? "Escuela · ITCR" : "School · ITCR",
+        locale === "es" ? "Exámenes anteriores" : "Past exams",
+        "school",
       ]);
     for (const course of catalog.courses)
       entries.push([
         `course-${locale}-${course.school}-${course.slug}.png`,
         course.name,
         courseSubtitle(course),
+        "course",
       ]);
   }
   if (
@@ -195,17 +200,21 @@ async function generate() {
     throw new Error("Invalid or duplicate social image filename");
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
-  const font = await readFile(
-    path.join(
-      root,
-      "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf",
-    ),
+  const fonts = await Promise.all(
+    [400, 700].map(async (weight) => ({
+      name: "Archivo",
+      data: await readFile(
+        path.join(root, `assets/fonts/archivo-latin-${weight}-normal.woff`),
+      ),
+      weight,
+      style: "normal",
+    })),
   );
-  for (const [name, title, subtitle] of entries) {
-    const image = new ImageResponse(preview(title, subtitle), {
+  for (const [name, title, subtitle, type] of entries) {
+    const image = new ImageResponse(preview(title, subtitle, type), {
       width: 1200,
       height: 630,
-      fonts: [{ name: "Geist", data: font, weight: 400, style: "normal" }],
+      fonts,
     });
     await writeFile(
       path.join(output, name),
