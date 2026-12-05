@@ -29,7 +29,7 @@ export function SchoolPicker({
       <div id={id} popover="auto"
         onClick={(event) => event.currentTarget.hidePopover?.()}>
           <Link prefetch={false} href={`/${locale}/`} aria-current={home ? "page" : undefined}>
-            {t.browseAll}
+            {t.home}
           </Link>
           {schools.map((item) => (
             <Link prefetch={false} key={item.slug} href={schoolPath(locale, item.slug)}

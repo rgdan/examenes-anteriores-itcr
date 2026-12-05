@@ -49,7 +49,7 @@ export function SiteShell({
               aria-current={home ? "page" : undefined}
               href={`/${locale}/`}
             >
-              {t.browseAll}
+              {t.home}
             </Link>
             <span className="school-navigation-label">{t.chooseSchool}</span>
             {schools.map((item) => (

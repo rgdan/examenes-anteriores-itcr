@@ -335,12 +335,6 @@ h2 {
   min-height: 55vh;
   padding-block: 2rem 4rem;
 }
-.home-intro {
-  max-width: 68ch;
-  margin: 0 0 1.5rem;
-  color: var(--muted);
-  line-height: 1.6;
-}
 .page-heading,
 .course-heading {
   margin-bottom: 1.5rem;
