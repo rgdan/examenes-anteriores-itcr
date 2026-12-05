@@ -8,18 +8,12 @@ import {
   type Payload,
 } from "./domain.mjs";
 
-export type {
-  Catalog,
-  Course,
-  CourseSummary,
-  ExamGroup,
-  School,
-} from "./domain.mjs";
+export type { Course, ExamGroup } from "./domain.mjs";
 
 let payload: Payload | undefined;
 let catalog: Catalog | undefined;
 
-export function getPayload(): Payload {
+function getPayload(): Payload {
   return (payload ??= JSON.parse(
     readFileSync(join(process.cwd(), "index.json"), "utf8"),
   ) as Payload);

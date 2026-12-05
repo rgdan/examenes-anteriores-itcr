@@ -1,5 +1,5 @@
 export const BASE_PATH = "/examenes-anteriores-itcr";
-export const ORIGIN = "https://rgdan.github.io";
+const ORIGIN = "https://rgdan.github.io";
 export type Locale = "es" | "en";
 export const locales: Locale[] = ["es", "en"];
 export const href = (path: string) =>

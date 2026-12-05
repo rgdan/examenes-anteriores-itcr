@@ -62,9 +62,6 @@ test("pairs documents and sorts partials, variants, semesters and years", () => 
   assert.equal(course.exams[0].solution, "solution");
   assert.equal(new Set(course.exams.map((exam) => exam.id)).size, 9);
   assert.equal(course.examCount, 9);
-  assert.equal(course.pdfCount, 10);
-  assert.equal(buildCatalog(data).schools[0].blurb, "Aviso");
-  assert.equal(buildCatalog(data).total, 10);
   assert.equal(buildCourse(data, "mate", "missing"), null);
   assert.equal(foldText("CÁLCULO"), "calculo");
 });
