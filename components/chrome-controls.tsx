@@ -93,9 +93,15 @@ export function Settings() {
         }
       }}
     >
-      <summary>
-        {labels.settings}
-        <span aria-hidden="true">⌄</span>
+      <summary aria-label={labels.settings}>
+        <svg
+          viewBox="0 0 24 24" width="23" height="23"
+          fill="none" stroke="currentColor" strokeWidth="1.6"
+          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+        >
+          <path d="M9.6 3h4.8l.6 2.4 1.5.9 2.4-.7 2.4 4.2-1.8 1.7v1.8l1.8 1.7-2.4 4.2-2.4-.7-1.5.9-.6 2.4H9.6L9 19.4l-1.5-.9-2.4.7-2.4-4.2 1.8-1.7v-1.8L2.7 9.8l2.4-4.2 2.4.7L9 5.4Z" />
+          <circle cx="12" cy="12.4" r="3.2" />
+        </svg>
       </summary>
       <div className="settings-panel">
         <fieldset>

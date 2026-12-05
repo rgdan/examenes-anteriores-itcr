@@ -260,9 +260,9 @@ h2 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  min-width: 44px;
   min-height: 44px;
-  padding: 0.55rem 0.75rem;
+  padding: 0.55rem;
   list-style: none;
   font-size: 0.85rem;
   font-weight: 600;
