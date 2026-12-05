@@ -152,6 +152,11 @@ h2 {
 .navigation-bar {
   border-bottom: 1px solid var(--line);
 }
+.navigation-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
 .school-navigation {
   display: flex;
   flex-wrap: wrap;
@@ -177,25 +182,24 @@ h2 {
   color: var(--ink);
   border-bottom-color: var(--accent);
 }
-.school-navigation > a:first-child {
+.home-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 0.35rem;
   color: var(--link);
   background: var(--surface);
 }
-.school-navigation > a:first-child[aria-current] { border-color: var(--accent); }
-.school-navigation > a:first-child:hover {
+.home-button[aria-current] { border-color: var(--accent); }
+.home-button:hover {
   background: var(--hover);
   border-color: var(--link);
 }
-.school-navigation-label {
-  display: inline-flex;
-  align-items: center;
-  padding-inline: 1rem 0.5rem;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-.school-picker { display: none; }
+.school-picker { display: none; flex: 1; min-width: 0; }
 .school-picker > button {
   anchor-name: --school-switcher;
   display: none;

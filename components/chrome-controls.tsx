@@ -9,12 +9,10 @@ export function SchoolPicker({
   locale,
   schools,
   school,
-  home = false,
 }: {
   locale: Locale;
   schools: { slug: string; name: string }[];
   school?: string;
-  home?: boolean;
 }) {
   const id = useId();
   const t = strings(locale);
@@ -22,15 +20,11 @@ export function SchoolPicker({
   return (
     <nav className="school-picker" aria-label={strings(locale).schools}>
       <button type="button" popoverTarget={id} aria-controls={id}>
-        <span>{current ? t.changeSchool : t.chooseSchool}</span>
-        {current && <strong>{current}</strong>}
+        <span>{current || t.schools}</span>
         <span aria-hidden="true">⌄</span>
       </button>
       <div id={id} popover="auto"
         onClick={(event) => event.currentTarget.hidePopover?.()}>
-          <Link prefetch={false} href={`/${locale}/`} aria-current={home ? "page" : undefined}>
-            {t.home}
-          </Link>
           {schools.map((item) => (
             <Link prefetch={false} key={item.slug} href={schoolPath(locale, item.slug)}
               aria-current={item.slug === school ? "location" : undefined}>
