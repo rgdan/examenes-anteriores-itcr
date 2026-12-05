@@ -63,4 +63,4 @@ Run browser tests after a successful build and exported-artifact verification. R
 
 ## Design implementation
 
-Use native HTML controls and authored CSS. Do not add a UI component library. The visual direction is documented in `docs/DESIGN.md`.
+Use native HTML controls and authored CSS. Do not add a UI component library.
