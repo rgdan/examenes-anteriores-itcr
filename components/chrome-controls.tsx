@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { strings } from "../lib/i18n";
 import { BASE_PATH, privacyPath, schoolPath, type Locale } from "../lib/paths";
 
@@ -10,37 +9,35 @@ export function SchoolPicker({
   locale,
   schools,
   school,
+  home = false,
 }: {
   locale: Locale;
   schools: { slug: string; name: string }[];
   school?: string;
+  home?: boolean;
 }) {
-  const router = useRouter();
   const id = useId();
-  const current = school ? schoolPath(locale, school) : `/${locale}/`;
+  const current = schools.find((item) => item.slug === school)?.name || strings(locale).home;
   return (
-    <form
-      className="school-picker"
-      aria-label={strings(locale).schools}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const destination = new FormData(event.currentTarget).get("school");
-        if (typeof destination === "string") router.push(destination);
-      }}
-    >
-      <label htmlFor={id}>{strings(locale).schools}</label>
-      <div>
-        <select id={id} name="school" defaultValue={current} key={current}>
-          <option value={`/${locale}/`}>{strings(locale).home}</option>
+    <nav className="school-picker" aria-label={strings(locale).schools}>
+      <button type="button" popoverTarget={id} aria-controls={id}>
+        <span>{strings(locale).schools}</span>
+        <strong>{current}</strong>
+        <span aria-hidden="true">⌄</span>
+      </button>
+      <div id={id} popover="auto"
+        onClick={(event) => event.currentTarget.hidePopover?.()}>
+          <Link prefetch={false} href={`/${locale}/`} aria-current={home ? "page" : undefined}>
+            {strings(locale).home}
+          </Link>
           {schools.map((item) => (
-            <option key={item.slug} value={schoolPath(locale, item.slug)}>
+            <Link prefetch={false} key={item.slug} href={schoolPath(locale, item.slug)}
+              aria-current={item.slug === school ? "location" : undefined}>
               {item.name}
-            </option>
+            </Link>
           ))}
-        </select>
-        <button type="submit">{locale === "es" ? "Ver" : "Go"}</button>
       </div>
-    </form>
+    </nav>
   );
 }
 

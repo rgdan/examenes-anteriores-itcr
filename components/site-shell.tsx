@@ -38,6 +38,7 @@ export function SiteShell({
       <div className="navigation-bar">
         <div className="navigation-inner">
           <SchoolPicker
+            home={home}
             locale={locale}
             school={school}
             schools={schools.map(({ slug, name }) => ({ slug, name }))}
