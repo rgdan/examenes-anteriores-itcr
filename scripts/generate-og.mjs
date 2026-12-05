@@ -65,8 +65,8 @@ export function fitTitle(title) {
   throw new Error("Social image title is too long to fit");
 }
 
-export function courseSubtitle(course, locale = "es") {
-  return `${locale === "es" ? "Escuela de" : "School of"} ${course.schoolName}`;
+export function courseSubtitle(course) {
+  return `Escuela de ${course.schoolName}`;
 }
 
 export function preview(title, subtitle, type, code = "") {
@@ -159,31 +159,16 @@ async function generate() {
     await readFile(path.join(root, "index.json"), "utf8"),
   );
   const catalog = buildCatalog(payload);
-  const entries = [];
-  for (const locale of ["es", "en"]) {
+  const entries = [["site.png", "Exámenes anteriores", "Repositorio público", "site"]];
+  for (const school of catalog.schools)
     entries.push([
-      `site-${locale}.png`,
-      locale === "es" ? "Exámenes anteriores" : "Past exams",
-      locale === "es" ? "Repositorio público" : "Public archive",
-      "site",
+      `school-${school.slug}.png`, school.name, "Repositorio público", "school", "Escuela",
     ]);
-    for (const school of catalog.schools)
-      entries.push([
-        `school-${locale}-${school.slug}.png`,
-        school.name,
-        locale === "es" ? "Repositorio público" : "Public archive",
-        "school",
-        locale === "es" ? "Escuela" : "School",
-      ]);
-    for (const course of catalog.courses)
-      entries.push([
-        `course-${locale}-${course.school}-${course.slug}.png`,
-        course.name,
-        courseSubtitle(course, locale),
-        "course",
-        course.code,
-      ]);
-  }
+  for (const course of catalog.courses)
+    entries.push([
+      `course-${course.school}-${course.slug}.png`, course.name,
+      courseSubtitle(course), "course", course.code,
+    ]);
   if (
     new Set(entries.map(([name]) => name)).size !== entries.length ||
     entries.some(([name]) => !/^[a-z0-9_-]+\.png$/i.test(name))

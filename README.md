@@ -1,7 +1,5 @@
 # Exámenes Anteriores ITCR
 
-[English](README.en.md)
-
 Repositorio público para acceder y navegar exámenes anteriores en PDF. La página web estática se genera a partir de los archivos y metadatos alojados en el repositorio de archivos separado.
 
 Este proyecto es independiente y no está asociado con el TEC.

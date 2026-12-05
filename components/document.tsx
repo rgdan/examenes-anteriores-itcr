@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
-import { strings } from "../lib/i18n";
-import type { Locale } from "../lib/paths";
+import { labels } from "../lib/labels";
 import "../app/globals.css";
 
 const archiveSans = localFont({
@@ -13,16 +12,10 @@ const archiveSans = localFont({
 
 const themeBoot = `try{var v=localStorage.getItem("examenes-anteriores-itcr:appearance");if(v==="light"||v==="dark")document.querySelector('meta[name="color-scheme"]').content=v}catch{}`;
 
-export function Document({
-  locale,
-  children,
-}: {
-  locale: Locale;
-  children: ReactNode;
-}) {
+export function Document({ children }: { children: ReactNode }) {
   return (
     <html
-      lang={locale}
+      lang="es"
       suppressHydrationWarning
       className={archiveSans.variable}
     >
@@ -37,7 +30,7 @@ export function Document({
       </head>
       <body>
         <a className="skip-link" href="#main">
-          {strings(locale).skip}
+          {labels.skip}
         </a>
         {children}
       </body>

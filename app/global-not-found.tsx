@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "404 | Exámenes anteriores ITCR" };
 
 export default function NotFound() {
   return (
-    <Document locale="es">
-      <SiteShell locale="es" alternatePath="/en/">
+    <Document>
+      <SiteShell>
         <p className="page-kicker">404</p>
         <h1>No encontrado.</h1>
         <p>

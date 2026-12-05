@@ -2,7 +2,7 @@ import { HomePage } from "../../components/pages";
 import { LegacyLinks } from "../../components/chrome-controls";
 import { pageMetadata } from "../../lib/metadata";
 import { getCatalog } from "../../lib/catalog";
-export const metadata = pageMetadata("es", "/es/");
+export const metadata = pageMetadata("/es/");
 export default function Page() {
   const catalog = getCatalog();
   const routes = [
@@ -13,7 +13,7 @@ export default function Page() {
   return (
     <>
       <LegacyLinks routes={routes} />
-      <HomePage locale="es" />
+      <HomePage />
     </>
   );
 }

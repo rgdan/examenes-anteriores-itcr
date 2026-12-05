@@ -1,23 +1,20 @@
 "use client";
 
 import { useId, useRef, useState, type MouseEvent } from "react";
-import { href, type Locale } from "../lib/paths";
-import { strings } from "../lib/i18n";
+import { href } from "../lib/paths";
+import { labels } from "../lib/labels";
 
 export function PdfLink({
   path,
   title,
   label,
-  locale,
   primary = false,
 }: {
   path: string;
   title: string;
   label: string;
-  locale: Locale;
   primary?: boolean;
 }) {
-  const t = strings(locale);
   const dialog = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -64,15 +61,15 @@ export function PdfLink({
             className="utility-button"
             onClick={() => dialog.current?.close()}
           >
-            {t.close}
+            {labels.close}
           </button>
         </div>
         {active && (
           <>
             <div className="pdf-status">
-              {!loaded && <p role="status">{t.loadingPdf}</p>}
+              {!loaded && <p role="status">{labels.loadingPdf}</p>}
               <a href={url} target="_blank" rel="noopener noreferrer">
-                {t.openPdf}
+                {labels.openPdf}
               </a>
             </div>
             <iframe

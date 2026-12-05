@@ -2,25 +2,22 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { strings } from "../lib/i18n";
-import { BASE_PATH, privacyPath, schoolPath, type Locale } from "../lib/paths";
+import { labels } from "../lib/labels";
+import { BASE_PATH, privacyPath, schoolPath } from "../lib/paths";
 
 export function SchoolPicker({
-  locale,
   schools,
   school,
 }: {
-  locale: Locale;
   schools: { slug: string; name: string }[];
   school?: string;
 }) {
   const id = useId();
-  const t = strings(locale);
   const current = schools.find((item) => item.slug === school)?.name;
   return (
-    <nav className="school-picker" aria-label={t.schools}>
+    <nav className="school-picker" aria-label={labels.schools}>
       <button type="button" popoverTarget={id} aria-controls={id}>
-        <span>{current || t.schools}</span>
+        <span>{current || labels.schools}</span>
         <span aria-hidden="true">⌄</span>
       </button>
       <div
@@ -32,7 +29,7 @@ export function SchoolPicker({
           <Link
             prefetch={false}
             key={item.slug}
-            href={schoolPath(locale, item.slug)}
+            href={schoolPath(item.slug)}
             aria-current={item.slug === school ? "location" : undefined}
           >
             {item.name}
@@ -51,14 +48,7 @@ function applyMode(mode: Mode) {
     ?.setAttribute("content", mode === "system" ? "light dark" : mode);
 }
 
-export function Settings({
-  locale,
-  alternatePath,
-}: {
-  locale: Locale;
-  alternatePath: string;
-}) {
-  const t = strings(locale);
+export function Settings() {
   const [mode, setMode] = useState<Mode>("system");
   const [issue, setIssue] = useState(false);
   const id = useId();
@@ -104,23 +94,12 @@ export function Settings({
       }}
     >
       <summary>
-        {t.settings}
+        {labels.settings}
         <span aria-hidden="true">⌄</span>
       </summary>
       <div className="settings-panel">
-        <div className="settings-language">
-          <strong>{locale === "es" ? "Idioma" : "Language"}</strong>
-          <Link
-            prefetch={false}
-            href={alternatePath}
-            hrefLang={locale === "es" ? "en" : "es"}
-            lang={locale === "es" ? "en" : "es"}
-          >
-            {locale === "es" ? "English" : "Español"}
-          </Link>
-        </div>
         <fieldset>
-          <legend>{t.appearance}</legend>
+          <legend>{labels.appearance}</legend>
           <div className="theme-options">
             {(["system", "light", "dark"] as const).map((value) => (
               <label key={value}>
@@ -131,20 +110,18 @@ export function Settings({
                   checked={mode === value}
                   onChange={() => change(value)}
                 />
-                <span>{t[value]}</span>
+                <span>{labels[value]}</span>
               </label>
             ))}
           </div>
         </fieldset>
         {issue && (
           <p role="status">
-            {locale === "es"
-              ? "La apariencia no se pudo guardar. Se aplicará solo en esta página."
-              : "Appearance could not be saved. It applies only to this page."}
+            La apariencia no se pudo guardar. Se aplicará solo en esta página.
           </p>
         )}
-        <Link prefetch={false} href={privacyPath(locale)}>
-          {t.privacy}
+        <Link prefetch={false} href={privacyPath}>
+          {labels.privacy}
         </Link>
       </div>
     </details>
