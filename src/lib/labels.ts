@@ -27,6 +27,7 @@ export const labels = {
   exams: "exámenes",
   exam: "examen",
   subjects: "materias",
+  subjectsHeading: "Materias",
   course: "Materia",
   school: "Escuela",
   statement: "Enunciado",

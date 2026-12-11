@@ -24,7 +24,7 @@ export default function Page() {
         <dl className={styles.totals}>
           {([
             [labels.pdfs, stats.pdfs],
-            [labels.subjects, stats.subjects],
+            [labels.subjectsHeading, stats.subjects],
             [labels.schools, stats.schools],
           ] as const).map(([label, count]) => (
             <div key={label}>
