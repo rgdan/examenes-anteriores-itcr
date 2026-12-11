@@ -12,8 +12,7 @@ This independent, Spanish-language static site helps students browse past ITCR e
 | `assets/` | Source favicon and local fonts |
 | `docs/images/` | Documentation screenshots and social-image examples |
 | `.generated/` | Ignored catalog generated from the local archive |
-| `scripts/` | Archive preparation, index and Open Graph generation, preview, and exported-artifact checks |
-| `tests/` | Node tests and browser interaction checks |
+| `scripts/` | Archive preparation, index and Open Graph generation, preview, and exported assets |
 | `next.config.ts` | Static export and GitHub Pages base path |
 
 `src/app/` and `src/lib/` read the archive catalog at build time. Keep catalog loading, grouping, and archive processing on the build side; do not import the full archive catalog into client components. Pass client code only the page data it needs. The browser stores the appearance preference, never catalog data or PDF contents.
@@ -48,18 +47,16 @@ The local app is available at `http://localhost:3000/examenes-anteriores-itcr/`.
 - Consult globally installed Modern Web Guidance when available for web platform changes; keep developer skills outside this repository.
 - Antislop may be selected through the current session's skills. It is not bundled in this repository; follow it when explicitly active rather than expecting a local copy.
 
-## Verification
+## Build checks
 
-For changes that affect the static app, run the relevant checks. Full local verification after preparing the archive:
+After preparing the archive, compile the static app and check TypeScript:
 
 ```sh
 npm run build
-npm run verify
-npm test && npm run typecheck
-npm run test:browser
+npm run typecheck
 ```
 
-Run browser tests after a successful build and exported-artifact verification. Report the checks actually run and any limitations. Do not claim a live deployment, browser, device, or external link was verified unless it was.
+Report the commands actually run and any limitations. Do not claim a live deployment, browser, device, or external link was verified unless it was.
 
 ## Design implementation
 

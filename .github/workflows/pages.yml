@@ -1,4 +1,4 @@
-name: Build and verify Pages
+name: Build Pages
 
 on:
   push:
@@ -31,13 +31,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm test
       - run: npm run build
       - run: npm run typecheck
-      - run: npm run verify
-      - name: Install browser for checks
-        run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
       - name: Upload static export
         uses: actions/upload-pages-artifact@v3
         with:

@@ -6,8 +6,6 @@ node_modules/
 out/
 /public/
 tsconfig.tsbuildinfo
-playwright-report/
-test-results/
 
 # OS generated files
 .DS_Store
