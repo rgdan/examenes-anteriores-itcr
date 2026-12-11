@@ -1,5 +1,6 @@
 .prose {
   max-width: 70ch;
+  margin-inline: auto;
 }
 .prose h2 {
   margin: 2rem 0 0.75rem;

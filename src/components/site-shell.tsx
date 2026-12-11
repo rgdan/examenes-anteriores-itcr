@@ -88,8 +88,8 @@ export function SiteShell({
           >
             {labels.contact}
           </a>
-          <Link prefetch={false} href={privacyPath}>
-            {labels.privacy}
+          <Link prefetch={false} href={statisticsPath}>
+            {labels.statistics}
           </Link>
           <a
             href="https://github.com/rgdan/examenes-anteriores-itcr"
@@ -98,8 +98,8 @@ export function SiteShell({
           >
             Código fuente
           </a>
-          <Link prefetch={false} href={statisticsPath}>
-            {labels.statistics}
+          <Link prefetch={false} href={privacyPath}>
+            {labels.privacy}
           </Link>
         </nav>
       </footer>

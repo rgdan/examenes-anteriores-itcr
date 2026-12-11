@@ -1,5 +1,6 @@
 .page {
   max-inline-size: 48rem;
+  margin-inline: auto;
 }
 .totals {
   display: flex;
