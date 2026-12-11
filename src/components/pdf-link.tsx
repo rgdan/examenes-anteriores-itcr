@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type MouseEvent } from "react";
+import pdfLinkStyles from "./pdf-link.module.css";
 import { href } from "../lib/paths";
 import { labels } from "../lib/labels";
 
@@ -42,7 +43,7 @@ export function PdfLink({
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className={`doc-link${primary ? " primary" : ""}`}
+        className={`doc-link ${pdfLinkStyles["doc-link"]}${primary ? " primary " + pdfLinkStyles.primary : ""}`}
         onClick={preview}
       >
         {label}
@@ -50,15 +51,15 @@ export function PdfLink({
       </a>
       <dialog
         ref={dialog}
-        className="pdf-dialog"
+        className={`pdf-dialog ${pdfLinkStyles["pdf-dialog"]}`}
         aria-labelledby={id}
         onClose={() => setActive(false)}
       >
-        <div className="dialog-header">
+        <div className={`dialog-header ${pdfLinkStyles["dialog-header"]}`}>
           <h2 id={id}>{title}</h2>
           <button
             type="button"
-            className="utility-button"
+            className={`utility-button ${pdfLinkStyles["utility-button"]}`}
             onClick={() => dialog.current?.close()}
           >
             {labels.close}
@@ -66,14 +67,14 @@ export function PdfLink({
         </div>
         {active && (
           <>
-            <div className="pdf-status">
+            <div className={`pdf-status ${pdfLinkStyles["pdf-status"]}`}>
               {!loaded && <p role="status">{labels.loadingPdf}</p>}
               <a href={url} target="_blank" rel="noopener noreferrer">
                 {labels.openPdf}
               </a>
             </div>
             <iframe
-              className="pdf-frame"
+              className={`pdf-frame ${pdfLinkStyles["pdf-frame"]}`}
               src={url}
               title={title}
               onLoad={() => setLoaded(true)}

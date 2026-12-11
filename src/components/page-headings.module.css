@@ -1,0 +1,143 @@
+.catalog-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 2.2rem;
+  padding: 1.8rem 2rem;
+  border: 2px solid var(--line);
+  color: #ffffff;
+  background: var(--hero);
+  box-shadow: 7px 7px 0 var(--shadow);
+}
+.catalog-heading h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 1rem + 4.2vw, 4.75rem);
+  font-weight: 850;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+.catalog-heading > span {
+  color: var(--yellow);
+  font-size: clamp(1.25rem, 0.7rem + 2vw, 3rem);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+}
+.page-heading,
+.course-heading {
+  margin-bottom: 1.5rem;
+}
+.page-kicker {
+  margin-bottom: 0.5rem;
+  color: var(--link);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.course-status {
+  margin: 1rem 0 0;
+}
+.course-status.has-successor {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+.course-status.has-successor :global(.retired-label) {
+  display: flex;
+  align-items: center;
+  padding: 0.65rem 0.85rem;
+  border: 0;
+  border-inline-end: 2px solid var(--line);
+  color: var(--yellow-ink);
+  background: var(--yellow);
+  font-weight: 700;
+}
+.successor-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0.85rem;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.successor-link:hover {
+  background: var(--hover);
+}
+.successor-link > span:first-child {
+  min-width: 0;
+}
+.successor-label {
+  display: block;
+  color: var(--link);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.successor-code {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 700;
+}
+.successor-arrow {
+  flex: none;
+  color: var(--link);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.course-status :global(.retired-label) {
+  padding: 0.3rem 0.65rem;
+}
+@media (max-width: 600px) {
+  .course-status.has-successor {
+    flex-direction: column;
+  }
+  .course-status.has-successor :global(.retired-label) {
+    border-inline-end: 0;
+    border-block-end: 2px solid var(--line);
+  }
+}
+.course-heading h1,
+.school-heading h1 {
+  max-width: 30ch;
+  margin-bottom: 0;
+  font-size: clamp(1.85rem, 1.4rem + 1.5vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.breadcrumbs a {
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .catalog-heading {
+    padding: 1.25rem 1rem;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .catalog-heading h1 {
+    font-size: clamp(2rem, 1rem + 5vw, 2.75rem);
+  }
+  .catalog-heading > span {
+    font-size: 1rem;
+    padding-top: 0.2rem;
+  }
+  .breadcrumbs {
+    margin-bottom: 1.5rem;
+  }
+}

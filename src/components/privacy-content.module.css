@@ -1,0 +1,10 @@
+.prose {
+  max-width: 70ch;
+}
+.prose h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.25rem;
+}
+.prose p {
+  line-height: 1.7;
+}

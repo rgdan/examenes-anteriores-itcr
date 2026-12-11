@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import chromeControlsStyles from "./chrome-controls.module.css";
 import Link from "next/link";
 import { labels } from "../lib/labels";
 import { BASE_PATH, schoolPath } from "../lib/paths";
@@ -15,7 +16,7 @@ export function SchoolPicker({
   const id = useId();
   const current = schools.find((item) => item.slug === school)?.name;
   return (
-    <nav className="school-picker" aria-label={labels.schools}>
+    <nav className={`school-picker ${chromeControlsStyles["school-picker"]}`} aria-label={labels.schools}>
       <button type="button" popoverTarget={id} aria-controls={id}>
         <span>{current || labels.schools}</span>
         <span aria-hidden="true">⌄</span>
@@ -85,7 +86,7 @@ export function Settings() {
   }
   return (
     <details
-      className="settings-menu"
+      className={`settings-menu ${chromeControlsStyles["settings-menu"]}`}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.currentTarget.open = false;
@@ -103,10 +104,10 @@ export function Settings() {
           <circle cx="12" cy="12.4" r="3.2" />
         </svg>
       </summary>
-      <div className="settings-panel">
+      <div className={`settings-panel ${chromeControlsStyles["settings-panel"]}`}>
         <fieldset>
           <legend>{labels.appearance}</legend>
-          <div className="theme-options">
+          <div className={`theme-options ${chromeControlsStyles["theme-options"]}`}>
             {(["system", "light", "dark"] as const).map((value) => (
               <label key={value}>
                 <input

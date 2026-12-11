@@ -1,6 +1,8 @@
+import privacyContentStyles from "./privacy-content.module.css";
+
 export function PrivacyContent() {
   return (
-    <article className="prose">
+    <article className={`prose ${privacyContentStyles["prose"]}`}>
       <h1>Privacidad</h1>
       <h2>Preferencia de apariencia</h2>
       <p>

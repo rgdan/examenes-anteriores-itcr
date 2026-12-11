@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import siteShellStyles from "./site-shell.module.css";
 import Link from "next/link";
 import { getCatalog } from "../lib/catalog";
 import { schoolPath, privacyPath } from "../lib/paths";
@@ -17,24 +18,24 @@ export function SiteShell({
   const { schools } = getCatalog();
   return (
     <>
-      <header className="site-header">
-        <div className="header-inner">
-          <Link prefetch={false} className="brand" href="/">
+      <header className={`site-header ${siteShellStyles["site-header"]}`}>
+        <div className={`header-inner ${siteShellStyles["header-inner"]}`}>
+          <Link prefetch={false} className={`brand ${siteShellStyles["brand"]}`} href="/">
             <span>
               Exámenes anteriores
               <small>ITCR</small>
             </span>
           </Link>
-          <div className="header-actions">
+          <div className={`header-actions ${siteShellStyles["header-actions"]}`}>
             <Settings />
           </div>
         </div>
       </header>
-      <div className="navigation-bar">
-        <div className="navigation-inner">
+      <div className={`navigation-bar ${siteShellStyles["navigation-bar"]}`}>
+        <div className={`navigation-inner ${siteShellStyles["navigation-inner"]}`}>
           <Link
             prefetch={false}
-            className="home-button"
+            className={`home-button ${siteShellStyles["home-button"]}`}
             href="/"
             aria-label={labels.home}
             aria-current={home ? "page" : undefined}
@@ -57,7 +58,7 @@ export function SiteShell({
             school={school}
             schools={schools.map(({ slug, name }) => ({ slug, name }))}
           />
-          <nav className="school-navigation" aria-label={labels.schools}>
+          <nav className={`school-navigation ${siteShellStyles["school-navigation"]}`} aria-label={labels.schools}>
             {schools.map((item) => (
               <Link
                 prefetch={false}
@@ -71,12 +72,12 @@ export function SiteShell({
           </nav>
         </div>
       </div>
-      <main id="main" className="main-content">
+      <main id="main" className={`main-content ${siteShellStyles["main-content"]}`}>
         {children}
       </main>
-      <footer className="site-footer">
+      <footer className={`site-footer ${siteShellStyles["site-footer"]}`}>
         <div>
-          <p className="footer-name">Exámenes anteriores ITCR</p>
+          <p className={`footer-name ${siteShellStyles["footer-name"]}`}>Exámenes anteriores ITCR</p>
           <p>{labels.independent}</p>
         </div>
         <nav aria-label="Información">

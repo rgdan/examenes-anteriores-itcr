@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import courseExamsStyles from "./course-exams.module.css";
 import { labels } from "../lib/labels";
 
 export function ExamFilter({
@@ -41,14 +42,14 @@ export function ExamFilter({
 
   return (
     <div className="course-exams" ref={root}>
-      <details className="exam-filter-disclosure" hidden={!ready}>
+      <details className={`exam-filter-disclosure ${courseExamsStyles["exam-filter-disclosure"]}`} hidden={!ready}>
         <summary aria-label={labels.filterExams}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 4h18l-7 8v7l-4 2v-9Z" />
           </svg>
           {selected && <span>{partials.find(({ value }) => value === selected)?.label}</span>}
         </summary>
-        <div className="exam-filter">
+        <div className={`exam-filter ${courseExamsStyles["exam-filter"]}`}>
           <label htmlFor={id}>{labels.showExams}</label>
           <select id={id} defaultValue="" onChange={(event) => filter(event.target.value)}>
             <option value="">{labels.allExams}</option>

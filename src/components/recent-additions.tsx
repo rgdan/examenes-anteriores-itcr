@@ -1,4 +1,5 @@
 import Link from "next/link";
+import recentAdditionsStyles from "./recent-additions.module.css";
 import { getRecentAdditions } from "../lib/catalog";
 import { labels } from "../lib/labels";
 import { coursePath } from "../lib/paths";
@@ -12,12 +13,12 @@ export function RecentAdditions() {
   const batches = getRecentAdditions();
   if (!batches.length) return null;
   return (
-    <details className="recent-additions">
+    <details className={`recent-additions ${recentAdditionsStyles["recent-additions"]}`}>
       <summary>
         <span>{labels.recentlyAdded}</span>
         <time dateTime={batches[0].day}>{displayDate(batches[0].day)}</time>
       </summary>
-      <ul className="recent-list">
+      <ul className={`recent-list ${recentAdditionsStyles["recent-list"]}`}>
         {batches.map(({ day, course, fileCount }) => (
           <li key={`${day}/${course.id}`}>
             <div>
