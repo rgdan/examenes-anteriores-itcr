@@ -23,6 +23,7 @@ jobs:
         with:
           repository: rgdan/examenes-anteriores-itcr-archivos
           path: exams
+          fetch-depth: 0
           token: ${{ secrets.ARCHIVE_READ_TOKEN }}
           persist-credentials: false
       - uses: actions/setup-node@v4

@@ -69,7 +69,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
-const EXAMS_DIR = path.join(REPO_ROOT, "exams");
+const EXAMS_DIR = process.env.EXAMS_DIR ? path.resolve(process.env.EXAMS_DIR) : path.join(REPO_ROOT, "exams");
 const EXAMS_BASE_URL = "exams";
 const OUTPUT_FILE = path.join(REPO_ROOT, ".generated/index.json");
 

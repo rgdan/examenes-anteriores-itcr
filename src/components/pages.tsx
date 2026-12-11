@@ -13,6 +13,7 @@ import { CourseDirectory } from "./course-directory";
 import { PdfLink } from "./pdf-link";
 import { PrivacyContent } from "./privacy-content";
 import { ExamFilter } from "./exam-filter";
+import { RecentAdditions } from "./recent-additions";
 
 export function HomePage() {
   const catalog = getCatalog();
@@ -23,6 +24,7 @@ export function HomePage() {
         <span>ITCR</span>
       </div>
       <CourseDirectory courses={catalog.courses} />
+      <RecentAdditions />
     </SiteShell>
   );
 }

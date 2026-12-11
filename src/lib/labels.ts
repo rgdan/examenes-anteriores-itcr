@@ -2,6 +2,9 @@ import type { ExamGroup } from "./domain.mjs";
 
 export const labels = {
   name: "Exámenes anteriores",
+  recentlyAdded: "Agregados recientemente",
+  addedFiles: "archivos agregados",
+  addedFile: "archivo agregado",
   home: "Inicio",
   schools: "Escuelas",
   privacy: "Privacidad",

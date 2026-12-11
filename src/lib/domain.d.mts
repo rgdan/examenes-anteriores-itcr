@@ -1,4 +1,5 @@
 export interface ExamItem {
+  addedAt?: string;
   path: string;
   school: string;
   subject: string;
