@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import siteShellStyles from "./site-shell.module.css";
 import Link from "next/link";
 import { getCatalog } from "../lib/catalog";
-import { schoolPath, privacyPath } from "../lib/paths";
+import { schoolPath, privacyPath, recentAdditionsPath } from "../lib/paths";
 import { labels } from "../lib/labels";
 import { Settings, SchoolPicker } from "./chrome-controls";
 
@@ -98,6 +98,9 @@ export function SiteShell({
           >
             Código fuente
           </a>
+          <Link prefetch={false} href={recentAdditionsPath}>
+            {labels.recentlyAdded}
+          </Link>
         </nav>
       </footer>
     </>

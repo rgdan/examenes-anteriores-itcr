@@ -11,13 +11,9 @@ const displayDate = (day: string) => dateFormat.format(new Date(`${day}T12:00:00
 
 export function RecentAdditions() {
   const batches = getRecentAdditions();
-  if (!batches.length) return null;
+  if (!batches.length) return <p>{labels.noRecentAdditions}</p>;
   return (
-    <details className={`recent-additions ${recentAdditionsStyles["recent-additions"]}`}>
-      <summary>
-        <span>{labels.recentlyAdded}</span>
-        <time dateTime={batches[0].day}>{displayDate(batches[0].day)}</time>
-      </summary>
+    <div className={`recent-additions ${recentAdditionsStyles["recent-additions"]}`}>
       <ul className={`recent-list ${recentAdditionsStyles["recent-list"]}`}>
         {batches.map(({ day, course, fileCount }) => (
           <li key={`${day}/${course.id}`}>
@@ -29,6 +25,6 @@ export function RecentAdditions() {
           </li>
         ))}
       </ul>
-    </details>
+    </div>
   );
 }

@@ -7,4 +7,5 @@ export const coursePath = (school: string, subject: string) =>
 export const schoolPath = (school: string) =>
   `/${encodeURIComponent(school)}/`;
 export const privacyPath = "/privacidad/";
+export const recentAdditionsPath = "/agregados-recientemente/";
 export const absolute = (path: string) => `${ORIGIN}${href(path)}`;

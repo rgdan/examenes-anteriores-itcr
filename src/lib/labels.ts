@@ -2,7 +2,9 @@ import type { ExamGroup } from "./domain.mjs";
 
 export const labels = {
   name: "Exámenes anteriores",
-  recentlyAdded: "Agregados recientemente",
+  recentlyAdded: "Exámenes recién agregados",
+  recentAdditionsDescription: "Las fechas indican cuándo se agregaron los archivos al repositorio.",
+  noRecentAdditions: "No hay fechas de archivos agregados disponibles.",
   addedFiles: "archivos agregados",
   addedFile: "archivo agregado",
   home: "Inicio",

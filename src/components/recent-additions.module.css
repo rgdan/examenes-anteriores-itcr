@@ -1,38 +1,10 @@
 .recent-additions {
-  max-inline-size: 42rem;
-  margin-block: 2rem 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-.recent-additions > summary {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.75rem;
-  min-block-size: 44px;
-  padding-block: 0.75rem;
-  list-style: none;
-}
-.recent-additions > summary::-webkit-details-marker {
-  display: none;
-}
-.recent-additions > summary::before {
-  content: "+";
-}
-.recent-additions[open] > summary::before {
-  content: "−";
-}
-.recent-additions > summary > span {
-  color: var(--link);
-}
-.recent-additions time {
-  font-size: 0.75rem;
-  white-space: nowrap;
+  max-inline-size: 48rem;
 }
 .recent-list {
   list-style: none;
   padding: 0;
-  margin: 0;
+  margin: 1.5rem 0 0;
 }
 .recent-list > li {
   display: flex;
@@ -40,18 +12,27 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 0.25rem 1rem;
-  padding-block: 0.65rem;
-  border-block-start: 1px solid var(--line);
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--line);
 }
 .recent-list > li > div {
   min-inline-size: 0;
 }
 .recent-list a {
-  display: inline-block;
-  padding-block: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-weight: 650;
   overflow-wrap: anywhere;
+}
+.recent-list p,
+.recent-list time {
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 .recent-list p {
   margin: 0;
-  font-size: 0.75rem;
+}
+.recent-list time {
+  white-space: nowrap;
 }
