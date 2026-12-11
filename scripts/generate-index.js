@@ -32,41 +32,10 @@
  * @property {string} fileName
  */
 
-/**
- * @typedef {Object} SchoolMetadata
- * @property {string} properSpelling - Display name for the school
- * @property {string} informationBlurb - Archive description, retained for metadata validation
- */
-
-/**
- * @typedef {Object} SubjectMetadata
- * @property {string} properSpelling - Display name for the subject
- * @property {string} courseCode - Official course code (e.g. MA1102)
- * @property {number} creditAmount
- * @property {boolean} isCoordinated - When true, exams live directly under the subject folder
- * @property {boolean} isDefunct - When true, indicates course is no longer offered
- * @property {string} [successorCourseCode] - Code of the current course replacing this one
- */
-
-/**
- * @typedef {Object} ParsedFileCode
- * @property {string} parcial
- * @property {SemesterCode} semester
- * @property {string} year
- * @property {string} kindCode
- * @property {ExamKind} kind
- * @property {ExamVariant} variant
- * @property {string|null} variation
- */
-
-/**
- * @typedef {Object} ReadJsonResult
- * @property {*} data - Parsed JSON value
- * @property {string} relativePath - Path relative to the repo root
- */
-
 const fs = require("node:fs");
 const path = require("node:path");
+const { parseFileCode, variantSort, semesterSort, parcialSort } = require("./archive-filenames");
+const { createArchiveMetadata } = require("./archive-metadata");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 const EXAMS_DIR = process.env.EXAMS_DIR ? path.resolve(process.env.EXAMS_DIR) : path.join(REPO_ROOT, "exams");
@@ -76,315 +45,10 @@ const OUTPUT_FILE = path.join(REPO_ROOT, ".generated/index.json");
 const SUBJECT_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 const SCHOOL_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 const PROFESSOR_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
-// A second _E marks extraordinario; a final _V<number> keeps variations separate.
-const REGULAR_CODE_PATTERN = /^(P([1-9][0-9]*)|RP)_(IS|IIS|V)_([0-9]{4})_([ES])(?:_(E))?(?:_(V[0-9]+))?$/i;
-const SUFICIENCIA_CODE_PATTERN = /^S_(IS|IIS|V)_([0-9]{4})_([ES])(?:_(V[0-9]+))?$/i;
-const METADATA_FILE_NAME = "metadata.json";
-const SEMESTER_ORDER = { IS: 1, IIS: 2, V: 3 };
 const VERANO_FOLDER = "verano";
-const VARIANT_ORDER = { regular: 0, extraordinario: 1, suficiencia: 2 };
-
-const subjectMetadataCache = new Map();
-
-/**
- * Parses an exam PDF filename into structured fields.
- *
- * @param {string} fileName
- * @returns {ParsedFileCode|null} Null when the filename does not match any pattern
- */
-function parseFileCode(fileName) {
-  const baseName = fileName.replace(/\.pdf$/i, "");
-  const suficienciaMatch = baseName.match(SUFICIENCIA_CODE_PATTERN);
-  if (suficienciaMatch) {
-    const semester = suficienciaMatch[1].toUpperCase();
-    const year = suficienciaMatch[2];
-    const kindCode = suficienciaMatch[3].toUpperCase();
-    const variation = suficienciaMatch[4] ? suficienciaMatch[4].toUpperCase() : null;
-
-    return {
-      parcial: "S",
-      semester,
-      year,
-      kindCode,
-      kind: kindCode === "E" ? "enunciado" : "solution",
-      variant: "suficiencia",
-      variation
-    };
-  }
-
-  const match = baseName.match(REGULAR_CODE_PATTERN);
-
-  if (!match) {
-    return null;
-  }
-
-  const parcialToken = match[1].toUpperCase();
-  const semester = match[3].toUpperCase();
-  const year = match[4];
-  const kindCode = match[5].toUpperCase();
-  const variantCode = match[6] ? match[6].toUpperCase() : null;
-  const variation = match[7] ? match[7].toUpperCase() : null;
-
-  const parcial = parcialToken;
-  const variant = variantCode === "E" ? "extraordinario" : "regular";
-
-  return {
-    parcial,
-    semester,
-    year,
-    kindCode,
-    kind: kindCode === "E" ? "enunciado" : "solution",
-    variant,
-    variation
-  };
-}
-
-function variantSort(a, b) {
-  return (VARIANT_ORDER[a.variant] ?? 99) - (VARIANT_ORDER[b.variant] ?? 99) || (a.variant || "").localeCompare(b.variant || "");
-}
-
-function semesterSort(a, b) {
-  return (SEMESTER_ORDER[a.semester] || 99) - (SEMESTER_ORDER[b.semester] || 99) || a.semester.localeCompare(b.semester);
-}
-
-function parcialSort(a, b) {
-  if (a.parcial === b.parcial) {
-    return 0;
-  }
-  if (a.parcial === "RP") {
-    return 1;
-  }
-  if (b.parcial === "RP") {
-    return -1;
-  }
-  const numA = Number.parseInt(a.parcial.replace("P", ""), 10);
-  const numB = Number.parseInt(b.parcial.replace("P", ""), 10);
-  if (!Number.isNaN(numA) && !Number.isNaN(numB)) {
-    return numA - numB;
-  }
-  return a.parcial.localeCompare(b.parcial);
-}
 
 function sorted(array) {
   return array.slice().sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
-}
-
-function titleFromSlug(value) {
-  return value
-    .replace(/[-_]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/\b\w/g, (match) => match.toUpperCase());
-}
-
-function isPlainObject(value) {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
-}
-
-function assertString(value, fieldName, relativePath) {
-  if (typeof value !== "string") {
-    throw new Error(`Invalid '${fieldName}' in ${relativePath}. Expected a string.`);
-  }
-  return value;
-}
-
-function assertNonEmptyString(value, fieldName, relativePath) {
-  const stringValue = assertString(value, fieldName, relativePath).trim();
-  if (!stringValue) {
-    throw new Error(`Invalid '${fieldName}' in ${relativePath}. Value cannot be empty.`);
-  }
-  return stringValue;
-}
-
-function assertBoolean(value, fieldName, relativePath) {
-  if (typeof value !== "boolean") {
-    throw new Error(`Invalid '${fieldName}' in ${relativePath}. Expected a boolean.`);
-  }
-  return value;
-}
-
-function assertNumber(value, fieldName, relativePath) {
-  if (typeof value !== "number" || Number.isNaN(value)) {
-    throw new Error(`Invalid '${fieldName}' in ${relativePath}. Expected a number.`);
-  }
-  return value;
-}
-
-/**
- * Reads and parses a JSON file synchronously.
- *
- * @param {string} absolutePath
- * @returns {ReadJsonResult}
- * @throws {Error} When the file cannot be read or contains invalid JSON
- */
-function readJsonFile(absolutePath) {
-  const relativePath = path.relative(REPO_ROOT, absolutePath).split(path.sep).join("/");
-  let raw;
-
-  try {
-    raw = fs.readFileSync(absolutePath, "utf8");
-  } catch (error) {
-    throw new Error(`Could not read ${relativePath}: ${error.message}`);
-  }
-
-  try {
-    return {
-      data: JSON.parse(raw),
-      relativePath
-    };
-  } catch (error) {
-    throw new Error(`Invalid JSON in ${relativePath}: ${error.message}`);
-  }
-}
-
-function defaultSchoolMetadata(school) {
-  return {
-    properSpelling: titleFromSlug(school),
-    informationBlurb: ""
-  };
-}
-
-function defaultSubjectMetadata(subject) {
-  return {
-    properSpelling: titleFromSlug(subject),
-    courseCode: "",
-    creditAmount: 0,
-    isCoordinated: true,
-    isDefunct: false
-  };
-}
-
-/**
- * Validates and normalizes school metadata.json contents.
- *
- * @param {*} data
- * @param {string} relativePath
- * @returns {SchoolMetadata}
- * @throws {Error}
- */
-function validateSchoolMetadataFile(data, relativePath) {
-  if (!isPlainObject(data)) {
-    throw new Error(`Invalid metadata format in ${relativePath}. Expected a JSON object.`);
-  }
-
-  return {
-    properSpelling: assertNonEmptyString(data.properSpelling, "properSpelling", relativePath),
-    informationBlurb: assertString(data.informationBlurb, "informationBlurb", relativePath)
-  };
-}
-
-/**
- * Validates and normalizes subject metadata.json contents.
- * creditAmount must be a non-negative integer.
- *
- * @param {*} data
- * @param {string} relativePath
- * @returns {SubjectMetadata}
- * @throws {Error}
- */
-function validateSubjectMetadataFile(data, relativePath) {
-  if (!isPlainObject(data)) {
-    throw new Error(`Invalid metadata format in ${relativePath}. Expected a JSON object.`);
-  }
-
-  const creditAmount = assertNumber(data.creditAmount, "creditAmount", relativePath);
-  if (creditAmount < 0 || !Number.isInteger(creditAmount)) {
-    throw new Error(`Invalid 'creditAmount' in ${relativePath}. Expected an integer >= 0.`);
-  }
-
-  let successorCourseCode;
-  if (data.successorCourseCode !== undefined) {
-    successorCourseCode = assertNonEmptyString(data.successorCourseCode, "successorCourseCode", relativePath).toUpperCase();
-    if (!/^[A-Z]{2}[0-9]{4}$/.test(successorCourseCode) || data.isDefunct !== true) {
-      throw new Error(`Invalid 'successorCourseCode' in ${relativePath}. Expected a course code on a discontinued course.`);
-    }
-  }
-
-  return {
-    properSpelling: assertNonEmptyString(data.properSpelling, "properSpelling", relativePath),
-    courseCode: assertString(data.courseCode, "courseCode", relativePath).trim(),
-    creditAmount,
-    isCoordinated: assertBoolean(data.isCoordinated, "isCoordinated", relativePath),
-    isDefunct: assertBoolean(data.isDefunct, "isDefunct", relativePath),
-    ...(successorCourseCode ? { successorCourseCode } : {})
-  };
-}
-
-/**
- * Loads school metadata from exams/<school>/metadata.json, or returns defaults.
- *
- * @param {string} school
- * @returns {SchoolMetadata}
- */
-function loadSchoolMetadata(school) {
-  const absolutePath = path.join(EXAMS_DIR, school, METADATA_FILE_NAME);
-  if (!fs.existsSync(absolutePath)) {
-    return defaultSchoolMetadata(school);
-  }
-
-  const { data, relativePath } = readJsonFile(absolutePath);
-  return validateSchoolMetadataFile(data, relativePath);
-}
-
-/**
- * Loads subject metadata from exams/<school>/<subject>/metadata.json, with caching.
- * Returns defaults when the file is missing.
- *
- * @param {string} school
- * @param {string} subject
- * @returns {SubjectMetadata}
- */
-function loadSubjectMetadata(school, subject) {
-  const cacheKey = `${school}/${subject}`;
-  if (subjectMetadataCache.has(cacheKey)) {
-    return subjectMetadataCache.get(cacheKey);
-  }
-
-  const absolutePath = path.join(EXAMS_DIR, school, subject, METADATA_FILE_NAME);
-  let metadata;
-
-  if (!fs.existsSync(absolutePath)) {
-    metadata = defaultSubjectMetadata(subject);
-  } else {
-    const { data, relativePath } = readJsonFile(absolutePath);
-    metadata = validateSubjectMetadataFile(data, relativePath);
-  }
-
-  subjectMetadataCache.set(cacheKey, metadata);
-  return metadata;
-}
-
-/**
- * Builds schoolMetadata and subjectMetadata maps from discovered exam items.
- *
- * @param {ExamItem[]} items
- * @returns {{ schoolMetadata: Object.<string, SchoolMetadata>, subjectMetadata: Object.<string, SubjectMetadata> }}
- */
-function collectMetadata(items) {
-  const schools = new Set();
-  const subjectsBySchool = new Map();
-
-  for (const item of items) {
-    schools.add(item.school);
-    if (!subjectsBySchool.has(item.school)) {
-      subjectsBySchool.set(item.school, new Set());
-    }
-    subjectsBySchool.get(item.school).add(item.subject);
-  }
-
-  const schoolMetadata = {};
-  const subjectMetadata = {};
-
-  for (const school of schools) {
-    schoolMetadata[school] = loadSchoolMetadata(school);
-
-    const subjects = subjectsBySchool.get(school) || new Set();
-    for (const subject of subjects) {
-      subjectMetadata[`${school}/${subject}`] = loadSubjectMetadata(school, subject);
-    }
-  }
-
-  return { schoolMetadata, subjectMetadata };
 }
 
 /**
@@ -437,7 +101,7 @@ function walkDirectory(currentDir, onFile) {
  * @returns {ExamItem|null}
  * @throws {Error} On invalid path depth, slugs, metadata mismatch, or filename
  */
-function validateAndBuildItem(absoluteFilePath) {
+function validateAndBuildItem(absoluteFilePath, metadata) {
   if (!absoluteFilePath.toLowerCase().endsWith(".pdf")) {
     return null;
   }
@@ -491,7 +155,7 @@ function validateAndBuildItem(absoluteFilePath) {
     throw new Error(`Invalid subject folder '${subject}' in ${sourceRelativePath}. Use lowercase snake_case only.`);
   }
 
-  const subjectMetadata = loadSubjectMetadata(school, subject);
+  const subjectMetadata = metadata.loadSubjectMetadata(school, subject);
 
   if (isVerano) {
     // Verano exams bypass the isCoordinated check — professors choose their own material.
@@ -556,9 +220,10 @@ function validateAndBuildItem(absoluteFilePath) {
  */
 function generateIndex() {
   const items = [];
+  const metadata = createArchiveMetadata({ archiveDir: EXAMS_DIR, root: REPO_ROOT });
 
   walkDirectory(EXAMS_DIR, (absolutePath) => {
-    const entry = validateAndBuildItem(absolutePath);
+    const entry = validateAndBuildItem(absolutePath, metadata);
     if (entry) {
       items.push(entry);
     }
@@ -578,7 +243,7 @@ function generateIndex() {
     );
   });
 
-  const { schoolMetadata, subjectMetadata } = collectMetadata(items);
+  const { schoolMetadata, subjectMetadata } = metadata.collectMetadata(items);
 
   const payload = {
     schoolMetadata,
