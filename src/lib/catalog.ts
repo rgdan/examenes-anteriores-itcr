@@ -23,6 +23,15 @@ export function getCatalog(): Catalog {
   return (catalog ??= buildCatalog(getPayload()));
 }
 
+export function getArchiveStatistics() {
+  const catalog = getCatalog();
+  return {
+    pdfs: getPayload().items.length,
+    subjects: catalog.courses.length,
+    schools: catalog.schools.length,
+  };
+}
+
 export function getCourse(school: string, subject: string): Course | null {
   return buildCourse(getPayload(), school, subject);
 }

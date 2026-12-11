@@ -2,6 +2,9 @@ import type { ExamGroup } from "./domain.mjs";
 
 export const labels = {
   name: "Exámenes anteriores",
+  statistics: "Estadísticas",
+  statisticsDescription: "El archivo en números y los últimos exámenes agregados.",
+  pdfs: "PDFs",
   recentlyAdded: "Exámenes recién agregados",
   recentAdditionsDescription: "Las fechas indican cuándo se agregaron los archivos al repositorio.",
   noRecentAdditions: "No hay fechas de archivos agregados disponibles.",
